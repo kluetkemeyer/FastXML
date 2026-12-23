@@ -12,7 +12,8 @@ public sealed class PresenceMappingTests
     [Fact]
     public void OmittedNullLeavesInitializer()
     {
-        var result = CrossRead(new Note { Value = null }, "<Note />");
+        // Reading the omitted value restores the initializer. Both writers must then emit it.
+        var result = CrossRead(new Note { Value = null }, "<Note />", afterRead: "<Note><Value>initial</Value></Note>");
         Assert.Equal("initial", result.Value);
     }
 

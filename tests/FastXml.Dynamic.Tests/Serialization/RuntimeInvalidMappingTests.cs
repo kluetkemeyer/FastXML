@@ -9,6 +9,12 @@ public sealed class RuntimeInvalidMappingTests
     /// <summary>Unsupported mappings fail before either operation touches the stream.</summary>
     [Theory]
     [InlineData("[XmlElement(IsNullable = false)] public int? Number;")]
+    [InlineData("[XmlElement(DataType = \"int\")] public int Number;")]
+    [InlineData("public System.Collections.Generic.Dictionary<int, string> Items;")]
+    [InlineData("public System.Collections.Generic.List<int> Items { get; }")]
+    [InlineData("[XmlElement] private int Number;")]
+    [InlineData("public int Number; public bool ShouldSerializeNumber() => false;")]
+    [InlineData("[System.Flags] public enum Flags { A = 1, B = 2 } public Flags Value;")]
     [InlineData("public int Value; [XmlIgnore] public int ValueSpecified;")]
     [InlineData("public int Value; [XmlIgnore] public bool? ValueSpecified { get; set; }")]
     [InlineData("public int Value; [XmlIgnore] public bool ValueSpecified { get; private set; }")]

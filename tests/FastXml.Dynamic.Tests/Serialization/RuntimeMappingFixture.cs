@@ -12,7 +12,7 @@ internal static class RuntimeMappingFixture
     private static readonly FastXmlSerializerOptions _compact = new() { PrettyPrint = false, WriteXmlDeclaration = false };
 
     /// <summary>Verifies runtime-generated output with the .NET reader and consumes independent golden XML.</summary>
-    internal static T CrossRead<T>(T model, string expected)
+    internal static T CrossRead<T>(T model, string expected, string? afterRead = null)
     {
         using var buffer = new MemoryStream();
         FastDynamicXmlSerializer.Serialize(buffer, model, _compact);
@@ -20,14 +20,15 @@ internal static class RuntimeMappingFixture
         var golden = XElement.Parse(expected);
         MappingFixture.AssertElement(golden, XElement.Parse(actual));
         var copy = MappingFixture.Read<T>(actual);
+        var roundTrip = afterRead is null ? golden : XElement.Parse(afterRead);
         buffer.SetLength(0);
         new XmlSerializer(typeof(T)).Serialize(buffer, copy);
-        MappingFixture.AssertElement(golden, XElement.Parse(Encoding.UTF8.GetString(buffer.ToArray())));
+        MappingFixture.AssertElement(roundTrip, XElement.Parse(Encoding.UTF8.GetString(buffer.ToArray())));
         buffer.Position = 0;
         var fromReference = FastDynamicXmlSerializer.Deserialize<T>(buffer);
         buffer.SetLength(0);
         FastDynamicXmlSerializer.Serialize(buffer, fromReference, _compact);
-        MappingFixture.AssertElement(golden, XElement.Parse(Encoding.UTF8.GetString(buffer.ToArray())));
+        MappingFixture.AssertElement(roundTrip, XElement.Parse(Encoding.UTF8.GetString(buffer.ToArray())));
         return Decode<T>(expected);
     }
 
