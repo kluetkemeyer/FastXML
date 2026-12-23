@@ -1,6 +1,6 @@
 # Design constraints
 
-The writer and serializer entry points have executable contracts. Static generation supports the mapping profile below.
+The writer and serializer entry points have executable contracts. Both generators support the mapping profile below.
 
 ## Boundaries
 
@@ -57,7 +57,7 @@ Both static classes expose `void Serialize<T>(Stream stream, T value, FastXmlSer
 
 `FastXml.Static` owns the immutable options. Zero initialization forwards the writer's defaults for `PrettyPrint`, `WriteXmlDeclaration`, `IndentSize`, `IndentCharacter` and `NewLine`. Validation and structural checks remain library decisions. The assembly-level `FastXmlSerializableAttribute` selects a root for the analyzer. A module initializer registers the generated serializer when the consuming module loads.
 
-The `FastXml.Generation` namespace exposes `IFastXmlSerializer<T>` and `FastXmlSerializerRegistry.Register<T>` to code in consuming assemblies. Registration publishes one thread-safe instance per closed type. A competing registration throws `FastXmlSerializationException` and preserves the first instance. Each call checks the slot again, so later registration takes precedence on subsequent calls. The static facade rejects missing entries with the same exception type. Runtime generation and caching remain pending. The dynamic facade throws `NotImplementedException` for missing entries.
+The `FastXml.Generation` namespace exposes `IFastXmlSerializer<T>` and `FastXmlSerializerRegistry.Register<T>` to code in consuming assemblies. Registration publishes one thread-safe instance per closed type. A competing registration throws `FastXmlSerializationException` and preserves the first instance. Each call checks the slot again, so later registration takes precedence on subsequent calls. The static facade rejects missing entries with the same exception type. The dynamic facade resolves missing entries through its own cache.
 
 ### Generated mapping profile
 
@@ -79,13 +79,23 @@ The [source generator](../src/FastXml.SourceGenerator) reads assembly markers an
 
 The [contract tests](../tests/FastXml.Tests/Serialization/SerializerContractTests.cs) cover forwarding, registration, failures and concurrent reuse. A [fixed test double](../tests/Fixtures/DispatchProbeSerializer.cs) exercises both endpoints without implementing a general XML mapper.
 
+### Runtime generation and caching
+
+The [runtime generator](../src/FastXml.RuntimeGenerator) reads CLR metadata once per closed root graph. It uses CustomAttributeData to distinguish omitted settings from explicit false, empty or negative values without executing attribute constructors. It queues each reachable type before following its edges. A recursive declaration refers back to a graph index and never re-enters the root cache. Shared mapping records and the namespace-conflict validator compile into both generators. CLR handles are confined to the runtime binding step.
+
+The generator compiles expression trees for constructors, typed getters, by-reference setters and presence flags. It specializes reader and writer operations by closing generic slots over the model and member or item types. This works with in-memory assemblies, avoids a runtime C# compiler dependency and keeps XML metadata out of executable source. Handwritten IL could fuse more operations but would require separate stack and by-reference validation. The chosen design pays delegate and slot dispatch overhead. Warm calls use typed delegates and precomputed name tables, with no member discovery or reflective invocation. The public dynamic methods carry RequiresDynamicCode and RequiresUnreferencedCode because JIT specialization and intact model metadata are required.
+
+Each closed root owns one `Lazy<IFastXmlSerializer<T>>` with execution and publication synchronization. Concurrent readers and writers share one generation attempt, including its failure. Invalid declarations raise FastXmlSerializationException before stream access. A generation failure stays cached for the lifetime of the closed type. An explicit registration supersedes either outcome on the next lookup. A call that already selected the fallback can finish with it. Document errors leave the cache intact. Runtime entries never populate the static registry. Generic storage avoids a global dictionary retaining collectible types. Separate roots may each compile their own copy of a shared child.
+
+The reader and writer reuse FastXmlObjectSerializer for stream handling and limits. Per-call state includes the active reference path when needed and local builders for present sequences. Flat collections share a per-object array of builder references allocated on first use. Enum lookup and nested struct dispatch may box values. Scalar reads use the same bounded buffers as the static path. See the [runtime probe](quality.md#runtime-first-use) for allocation boundaries.
+
+The [runtime contract suite](../tests/FastXml.Dynamic.Tests) exercises models without assembly markers or a source-generator reference. It replays the static mapping cases against independent XML and the framework serializer. The [cache tests](../tests/FastXml.Dynamic.Tests/Serialization/RuntimeCacheTests.cs) count generation attempts, exercise concurrent stream isolation and late registration, and unload a collectible model assembly.
+
 Use metadata from `System.Xml.Serialization`. Product code and generated code must never delegate to `System.Xml.Serialization.XmlSerializer`. That implementation is allowed as a test oracle and benchmark baseline. Share a documented mapping contract between build-time symbols and runtime reflection. Decide how mappings are shared before introducing a shared assembly.
 
 The [mapping and input contract](mapping-contract.md) specifies member discovery, attribute support in both directions, conversions, presence, inheritance, input limits and diagnostics. Both generators must satisfy the same [mapping examples](../tests/FastXml.Tests/Mapping). Their mapping representations can stay internal to each generator.
 
 - **Build time** — Select types explicitly using assembly or type markers. Generate deterministic serializers, deserializers and registration in the consumer assembly. Diagnose duplicates and inaccessible or invalid members. Resolve registered T through a central typed API. Unknown T fails clearly. No runtime emission, scanning assemblies or reflection fallback on the static path. Verify a trimmed Native AOT consumer from a clean publish.
-- **Runtime generation** — Given T, inspect the mapping once, generate optimized read and write code, and emit the implementation. Keep reflection and code generation off the steady-state path. Explicitly mark APIs that require dynamic code or unreferenced members. Decide on emission technology after a focused prototype is authorized.
-- **Dynamic dispatch** — Reuse registered instances. On a miss, the future cache must reuse a generated implementation or generate and atomically publish one per type. Concurrent first use must perform generation once. Keep stream and request state isolated. Specify failure caching, retry, recursion and collectible assembly lifetime before implementation.
 - **Read path** — Select a streaming reader independently of the writer. Enforce the [input and failure policy](mapping-contract.md#input-and-failure-policy) and [security requirements](../SECURITY.md), including short reads and non-seekable streams.
 
 Record each cross-cutting decision with its context, alternatives, consequences and a verification case before freezing a public API.

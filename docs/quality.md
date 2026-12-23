@@ -24,6 +24,8 @@ The [incremental tests](../tests/FastXml.Tests/Serialization/GeneratorIncrementa
 
 ## Correctness matrix
 
+The [dynamic contract suite](../tests/FastXml.Dynamic.Tests) replays the mapping reference and generated serializer cases through the dynamic entry point, including invalid runtime metadata. Its separate test assembly has no source-generator reference or registration markers, so even framework model types exercise runtime generation. Run it with `dotnet test tests/FastXml.Dynamic.Tests -c Release`. The normal verification script includes this suite. Cache tests require one attempt per cold root, zero for registered roots, reuse after success or failure, and collectible model unloading. Source-generator diagnostics, source stability and incremental compilation remain covered by the static suite.
+
 The [Specified tests](../tests/FastXml.Tests/Serialization/SpecifiedTests.cs) compare both writers with independent XML and inspect the deserialized flags in both directions. The [small models](../tests/FastXml.Tests/Mapping/SpecifiedModels.cs) isolate member roles, missing values, nil, collections, inheritance, setter order and read-only flags. The generator tests compile the public field pattern used by schema tools. The native position check exercises both a supplied row and a suppressed row.
 
 Use deterministic synthetic data and descriptive English names such as `MismatchedEndTagFailsBeforeEmission`. Group tests by component and behavior. Exercise simple, composite, boundary and negative cases independently. For failures assert the exception or diagnostic, output state and resource cleanup.
@@ -61,6 +63,15 @@ For each smoke model the console benchmark times 100,000 generated write/read pa
 dotnet run -c Release --project benchmarks/FastXml.Benchmarks -- --filter '*Book*SerializerBenchmarks*' --job Short
 dotnet run -c Release --project tests/FastXml.AotSmoke -- --benchmark
 pwsh ./eng/aot.ps1 -Benchmark
+```
+
+### Runtime first use
+
+Run the [runtime probe](../benchmarks/FastXml.Benchmarks/RuntimeSerializerProbe.cs) in a fresh process for each direction. It links the unregistered book fixture, checks independent UTF-8 bytes and model values, then measures 100,000 calls after 10,000 warmups. The first call includes mapping, compilation, JIT work and one operation. Timings exclude process startup, stream construction, fixture preparation and validation. Each iteration resets a preallocated stream. The allocation counter covers managed allocations on the calling thread, including returned models. Repeat each command in separate processes and treat the results as smoke measurements.
+
+```sh
+dotnet run -c Release --project benchmarks/FastXml.Benchmarks -- --runtime read
+dotnet run -c Release --project benchmarks/FastXml.Benchmarks -- --runtime write
 ```
 
 ### Serializer dispatch probe

@@ -3,6 +3,7 @@
     <RootNamespace>FastXml</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../FastXml.Shared/Mapping/*.cs" Link="Mapping/%(Filename)%(Extension)" />
     <InternalsVisibleTo Include="FastXml.Dynamic" />
     <ProjectReference Include="../FastXml.Static/FastXml.Static.csproj" />
   </ItemGroup>

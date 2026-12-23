@@ -1,8 +1,8 @@
 # FastXML
 
-FastXML provides a UTF-8 XML writer for .NET. The planned serializer design separates a Native AOT path with build-time registration from an optional runtime generator.
+FastXML provides a UTF-8 XML writer and two serializer entry points for .NET. Applications can register models at build time for Native AOT or use runtime generation on a JIT runtime.
 
-**Project status** — [FastXmlWriter](src/FastXml.Writer/FastXmlWriter.cs) accepts strings and UTF-8 spans, escapes XML content and offers optional structural validation through [SafeWrite](src/FastXml.Writer/FastXmlWriterOptions.cs). The [static generator](docs/design.md#serialization) supports public classes and mutable structs, nested models, arrays, lists, explicit subtypes, namespaces and ordered elements. Runtime generation and package publication are planned.
+**Project status** — [FastXmlWriter](src/FastXml.Writer/FastXmlWriter.cs) accepts strings and UTF-8 spans, escapes XML content and offers optional structural validation through [SafeWrite](src/FastXml.Writer/FastXmlWriterOptions.cs). [Both serializers](docs/design.md#serialization) support public classes and mutable structs, nested models, arrays, lists, explicit subtypes, namespaces and ordered elements. Package publication is pending.
 
 ## Static serialization
 
@@ -18,6 +18,21 @@ FastStaticXmlSerializer.Serialize(stream, new Book { Id = 42, Title = "A & B" })
 stream.Position = 0;
 Book copy = FastStaticXmlSerializer.Deserialize<Book>(stream);
 ```
+
+## Dynamic serialization
+
+Reference FastXml.Dynamic to use a model such as the [unregistered Book](tests/FastXml.Dynamic.Tests/Fixtures/Book.cs) without an assembly marker. Both operations check the declared root type for a static registration first. On a miss, the first call builds and caches a reader and writer together. The caller retains stream ownership.
+
+```csharp
+using FastXml;
+
+using var stream = new MemoryStream();
+FastDynamicXmlSerializer.Serialize(stream, new Book { Id = 42, Title = "A & B" });
+stream.Position = 0;
+Book copy = FastDynamicXmlSerializer.Deserialize<Book>(stream);
+```
+
+Runtime generation requires dynamic code and preserved model metadata. Use the static path for trimmed and Native AOT applications. See [runtime generation and caching](docs/design.md#runtime-generation-and-caching) for failure and lifetime rules.
 
 ## Choosing a writer
 
@@ -40,7 +55,7 @@ pwsh -NoProfile -File ./eng/verify.ps1
 
 Setup installs a checksum-verified Gitleaks binary under the ignored `.tools/` directory, enables hooks in this clone and scans history. Configure a [GitHub no-reply address](https://github.com/settings/emails) before making a commit. Verification restores locked packages from nuget.org, builds [FastXml.slnx](FastXml.slnx) in Release, checks formatting and runs the tests.
 
-## Planned components
+## Components
 
 | Component | Responsibility |
 | --- | --- |

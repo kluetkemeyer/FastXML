@@ -8,6 +8,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/FastXml.Tests/FastXml.Tests.csproj" />
+    <Project Path="tests/FastXml.Dynamic.Tests/FastXml.Dynamic.Tests.csproj" />
     <Project Path="tests/FastXml.AotSmoke/FastXml.AotSmoke.csproj" />
   </Folder>
   <Folder Name="/benchmarks/">
