@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog>
+  <book id="b1">
+    <title>Design Patterns & Refactoring</title>
+    <note>price < 40 USD</note>
+  </book>
+</catalog>
