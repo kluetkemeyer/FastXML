@@ -31,6 +31,8 @@ The [writer benchmark report](writer-benchmarks.md) compares all 24 cases with `
 
 The [offline Samplelib benchmark](samplelib-benchmarks.md) adds 440 writer cases and three malformed controls. Run it explicitly with `--samplelib` or use `--samplelib --check` for correctness alone.
 
+The [50 MB catalog comparison](book-catalog-benchmarks.md) uses `--filter '*BookCatalogBenchmarks*'` to measure direct generation with sequential integer IDs. Setup checks the calculated size, parses every book and verifies byte equality across six writer paths.
+
 The writer benchmark uses a scalar, an eight-item catalog and a 256-item catalog with nested details. Each runs in compact and pretty modes. All paths include writer construction, document generation and disposal on a reused, preallocated stream. FastXml uses a 4096-byte stack buffer. Compare the framework baseline with FastXml string input, UTF-8 literals and UTF-8 literals with SafeWrite. Setup validates the reference with an independent reader and checks FastXml bytes before timing.
 
 Run all writer paths with the following command. Dry jobs validate the harness and cannot establish performance differences.

@@ -4,7 +4,7 @@ For frequent small UTF-8 documents, consider **FastXmlWriter** when you can supp
 
 For the **256-item catalog**, the framework writer had the lowest mean time in both formats. If throughput on large documents matters most, start with `System.Xml.XmlWriter` and measure your own payload. The large catalog also adds nesting, so these results cannot establish an item count at which the faster writer changes.
 
-See also the [offline Samplelib results](samplelib-benchmarks.md) for additional XML structures, both declaration settings and files up to 30 MB.
+See the [offline Samplelib results](samplelib-benchmarks.md) for additional XML structures and files up to 30 MB, or the [50 MB book catalog](book-catalog-benchmarks.md) for direct generation with sequential IDs.
 
 ## Time per document
 

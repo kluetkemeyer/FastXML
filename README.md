@@ -10,6 +10,8 @@ For small UTF-8 documents, FastXmlWriter had lower mean write times than `System
 
 The [offline Samplelib comparison](docs/samplelib-benchmarks.md) covers 22 XML documents up to 30 MB, including namespaces, mixed content and deep nesting. All inputs are in the repository.
 
+The [50 MB book catalog benchmark](docs/book-catalog-benchmarks.md) generates each book in a loop and measures the cost of formatting sequential integer IDs with both writers.
+
 ## Start here
 
 Use Git with SHA-256 repository support, PowerShell 7.2+ and the exact .NET SDK in [global.json](global.json). Run these commands from the repository root after reviewing the scripts.
