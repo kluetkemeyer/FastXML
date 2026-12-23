@@ -24,6 +24,8 @@ The [incremental tests](../tests/FastXml.Tests/Serialization/GeneratorIncrementa
 
 ## Correctness matrix
 
+The [dynamic contract suite](../tests/FastXml.Dynamic.Tests) replays the mapping reference and generated serializer cases through the dynamic entry point, including invalid runtime metadata. Its separate test assembly has no source-generator reference or registration markers, so even framework model types exercise runtime generation. Run it with `dotnet test tests/FastXml.Dynamic.Tests -c Release`. The normal verification script includes this suite. Failures are intentional during the runtime generator stub phase. Source-generator diagnostics, source stability and incremental compilation remain covered by the static suite. Exact generation-count instrumentation and the cache failure/retry policy still require a runtime implementation decision.
+
 The [Specified tests](../tests/FastXml.Tests/Serialization/SpecifiedTests.cs) compare both writers with independent XML and inspect the deserialized flags in both directions. The [small models](../tests/FastXml.Tests/Mapping/SpecifiedModels.cs) isolate member roles, missing values, nil, collections, inheritance, setter order and read-only flags. The generator tests compile the public field pattern used by schema tools. The native position check exercises both a supplied row and a suppressed row.
 
 Use deterministic synthetic data and descriptive English names such as `MismatchedEndTagFailsBeforeEmission`. Group tests by component and behavior. Exercise simple, composite, boundary and negative cases independently. For failures assert the exception or diagnostic, output state and resource cleanup.

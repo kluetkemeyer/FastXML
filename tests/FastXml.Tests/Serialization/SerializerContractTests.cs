@@ -118,16 +118,6 @@ public sealed class SerializerContractTests
         Assert.Equal(0, stream.Length);
     }
 
-    /// <summary>Runtime generation is explicitly unavailable during the stub phase.</summary>
-    [Fact]
-    public void MissingDynamicSerializerReportsStub()
-    {
-        using var stream = new MemoryStream();
-        Assert.Throws<NotImplementedException>(() => FastDynamicXmlSerializer.Serialize(stream, 42));
-        Assert.Throws<NotImplementedException>(() => FastDynamicXmlSerializer.Deserialize<int>(stream));
-        Assert.Equal(0, stream.Position);
-    }
-
     /// <summary>Assembly markers retain the closed model type and reject null.</summary>
     [Fact]
     public void MarkerIdentifiesModel()

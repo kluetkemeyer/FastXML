@@ -25,3 +25,4 @@ Invoke-FastXmlDotNet test tests/FastXml.Tests -c Release --no-build --results-di
 if ([int]$report.TestRun.ResultSummary.Counters.passed -lt 1) {
     throw 'At least one passing test is required once implementation starts.'
 }
+Invoke-FastXmlDotNet test tests/FastXml.Dynamic.Tests -c Release --no-build --results-directory $results --logger 'trx;LogFileName=dynamic-tests.trx'

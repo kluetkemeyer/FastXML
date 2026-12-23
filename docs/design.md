@@ -79,6 +79,8 @@ The [source generator](../src/FastXml.SourceGenerator) reads assembly markers an
 
 The [contract tests](../tests/FastXml.Tests/Serialization/SerializerContractTests.cs) cover forwarding, registration, failures and concurrent reuse. A [fixed test double](../tests/Fixtures/DispatchProbeSerializer.cs) exercises both endpoints without implementing a general XML mapper.
 
+The [runtime contract suite](../tests/FastXml.Dynamic.Tests) exercises the dynamic facade using models without assembly markers or a source-generator reference. It replays the static mapping cases against independent XML and the framework serializer. The runtime model fixtures also compile declarations without invoking a generator, so unsupported metadata must fail during runtime generation. The cache cases specify per-closed-type instance reuse, concurrent stream isolation and registration precedence after a runtime lookup. Runtime generation and caching are still pending, and the suite is expected to fail at the existing generator stub until implementation begins.
+
 Use metadata from `System.Xml.Serialization`. Product code and generated code must never delegate to `System.Xml.Serialization.XmlSerializer`. That implementation is allowed as a test oracle and benchmark baseline. Share a documented mapping contract between build-time symbols and runtime reflection. Decide how mappings are shared before introducing a shared assembly.
 
 The [mapping and input contract](mapping-contract.md) specifies member discovery, attribute support in both directions, conversions, presence, inheritance, input limits and diagnostics. Both generators must satisfy the same [mapping examples](../tests/FastXml.Tests/Mapping). Their mapping representations can stay internal to each generator.
