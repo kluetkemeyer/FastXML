@@ -1,10 +1,10 @@
 # Test and performance plan
 
-This document defines acceptance cases. The scaffold includes xUnit, BenchmarkDotNet and an empty Native AOT consumer. No runtime results are available.
+This document defines acceptance cases. The writer contract tests run against FastXmlWriter during verification. The Native AOT consumer remains empty.
 
 ## Correctness matrix
 
-Use deterministic synthetic data and descriptive English names such as `EndElement_MismatchedNameInSafeMode_ThrowsBeforeWriting`. Group tests by component and behavior. Exercise simple, composite, boundary and negative cases independently. For failures assert the exception or diagnostic, output state and resource cleanup.
+Use deterministic synthetic data and descriptive English names such as `MismatchedEndTagFailsBeforeEmission`. Group tests by component and behavior. Exercise simple, composite, boundary and negative cases independently. For failures assert the exception or diagnostic, output state and resource cleanup.
 
 | Area | Cases and evidence |
 | --- | --- |
@@ -26,6 +26,20 @@ Use fixed seeds and bounded timeouts. Never use live external entities, customer
 Add tests/FastXml.AotSmoke/Program.cs with the first static or compiler-generator work. Register a representative model, round-trip it, check unknown-type failure and exit nonzero on any discrepancy. Add the build-time analyzer reference and refresh the smoke project's lock for the Linux publish RID and AOT toolchain. Verify both the solution restore and the locked publish from a clean checkout. Use a separate publish lock if runtime-specific dependencies require it. Run `pwsh ./eng/aot.ps1` on a host with the native toolchain. CI uses Linux. Do not count an analyzer-only build as an AOT result.
 
 ## Measurements
+
+The [writer benchmark report](writer-benchmarks.md) compares all 24 cases with `System.Xml.XmlWriter` and includes the environment, measurement limits and reproduction commands. The [CSV results](writer-benchmarks.csv) include timing variability, throughput and GC counts.
+
+The [offline Samplelib benchmark](samplelib-benchmarks.md) adds 440 writer cases and three malformed controls. Run it explicitly with `--samplelib` or use `--samplelib --check` for correctness alone.
+
+The [50 MB catalog comparison](book-catalog-benchmarks.md) uses `--filter '*BookCatalogBenchmarks*'` to measure direct generation with sequential integer IDs. Setup checks the calculated size, parses every book and verifies byte equality across six writer paths.
+
+The writer benchmark uses a scalar, an eight-item catalog and a 256-item catalog with nested details. Each runs in compact and pretty modes. All paths include writer construction, document generation and disposal on a reused, preallocated stream. FastXml uses a 4096-byte stack buffer. Compare the framework baseline with FastXml string input, UTF-8 literals and UTF-8 literals with SafeWrite. Setup validates the reference with an independent reader and checks FastXml bytes before timing.
+
+Run all writer paths with the following command. Dry jobs validate the harness and cannot establish performance differences.
+
+```sh
+dotnet run -c Release --project benchmarks/FastXml.Benchmarks -- --filter '*WriterBenchmarks*' --job Dry
+```
 
 Implement benchmarks under benchmarks/FastXml.Benchmarks with a BenchmarkSwitcher entry point in Program.cs, MemoryDiagnoser and Release builds. Verify equivalent output and round trips before timing. Use the same XML settings, payloads, generated types, stream behavior and runtime settings for each comparison. Record deliberate differences in validation guarantees.
 

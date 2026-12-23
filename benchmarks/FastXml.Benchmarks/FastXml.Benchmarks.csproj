@@ -1,11 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>FastXml.Benchmarks</RootNamespace>
-    <!-- The entry point belongs to the implementation phase. -->
-    <OutputType Condition="Exists('Program.cs')">Exe</OutputType>
+    <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/FastXml.Dynamic/FastXml.Dynamic.csproj" />
+    <ProjectReference Include="../../src/FastXml.Writer/FastXml.Writer.csproj" />
     <PackageReference Include="BenchmarkDotNet" />
   </ItemGroup>
 </Project>

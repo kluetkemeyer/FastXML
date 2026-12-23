@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog>
+  <book id="b1">
+    <title>Clean <b>Code<i>!</b></i></title>
+    <author>Robert C. Martin</autor>
+  </book>
+</catalog>

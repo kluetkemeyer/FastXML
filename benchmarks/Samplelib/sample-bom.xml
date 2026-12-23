@@ -1,0 +1,5 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<root>
+  <note>This file starts with a UTF-8 BOM (0xEF 0xBB 0xBF) before the XML declaration.</note>
+  <note>Strict XML parsers may reject this; lenient ones strip the BOM.</note>
+</root>
