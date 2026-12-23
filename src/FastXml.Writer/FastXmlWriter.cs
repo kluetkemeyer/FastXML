@@ -592,15 +592,19 @@ public ref struct FastXmlWriter : IDisposable
         if (name.Text is null)
         {
             Append(name.Bytes);
+            return;
         }
-        else if (Encoding.UTF8.TryGetBytes(name.Text, _buffer[_count..], out int written))
-        {
-            _count += written;
-        }
-        else
+
+        // A failed TryGetBytes can allocate. Only count bytes near the buffer boundary,
+        // where the worst case of three UTF-8 bytes per UTF-16 code unit may not fit.
+        var space = _buffer[_count..];
+        if (name.Text.Length > space.Length / 3 && Encoding.UTF8.GetByteCount(name.Text) > space.Length)
         {
             WriteContent(name, ContentKind.Literal);
+            return;
         }
+
+        _count += Encoding.UTF8.GetBytes(name.Text, space);
     }
 
     /// <summary>Processes UTF-8 directly or transcodes a string in complete scalar chunks.</summary>
