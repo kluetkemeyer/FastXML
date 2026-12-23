@@ -3,3 +3,6 @@
 .githooks/* text eol=lf
 *.png binary
 *.jpg binary
+# Keep the original sample encodings, line endings and byte order marks.
+benchmarks/Samplelib/*.xml -text
+benchmarks/Samplelib/*.xsd -text
