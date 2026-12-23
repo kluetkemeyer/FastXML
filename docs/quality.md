@@ -27,13 +27,13 @@ Add tests/FastXml.AotSmoke/Program.cs with the first static or compiler-generato
 
 ## Measurements
 
-The [writer benchmark report](writer-benchmarks.md) compares all 24 cases with `System.Xml.XmlWriter` and includes the environment, measurement limits and reproduction commands. The [CSV results](writer-benchmarks.csv) include timing variability, throughput and GC counts.
+The [writer benchmark report](writer-benchmarks.md) compares all 42 cases with `System.Xml.XmlWriter` and includes the environment, measurement limits and reproduction commands. The [CSV results](writer-benchmarks.csv) include timing variability, throughput and GC counts.
 
-The [offline Samplelib benchmark](samplelib-benchmarks.md) adds 440 writer cases and three malformed controls. Run it explicitly with `--samplelib` or use `--samplelib --check` for correctness alone.
+The [offline Samplelib benchmark](samplelib-benchmarks.md) adds 792 writer cases and three malformed controls. Run it explicitly with `--samplelib` or use `--samplelib --check` for correctness alone.
 
-The [50 MB catalog comparison](book-catalog-benchmarks.md) uses `--filter '*BookCatalogBenchmarks*'` to measure direct generation with sequential integer IDs. Setup checks the calculated size, parses every book and verifies byte equality across six writer paths.
+The [50 MB catalog comparison](book-catalog-benchmarks.md) uses `--filter '*BookCatalogBenchmarks*'` to measure direct generation with sequential integer IDs. Setup checks the calculated size, parses every book and verifies byte equality across ten writer paths (40 cases).
 
-The writer benchmark uses a scalar, an eight-item catalog and a 256-item catalog with nested details. Each runs in compact and pretty modes. All paths include writer construction, document generation and disposal on a reused, preallocated stream. FastXml uses a 4096-byte stack buffer. Compare the framework baseline with FastXml string input, UTF-8 literals and UTF-8 literals with SafeWrite. Setup validates the reference with an independent reader and checks FastXml bytes before timing.
+The writer benchmark uses a scalar, an eight-item catalog and a 256-item catalog with nested details. Each runs in compact and pretty modes. All paths include writer construction, document generation and disposal on a reused, preallocated stream. FastXml uses a 4096-byte stack buffer. Compare the framework baseline with FastXml string input, UTF-8 literals and UTF-8 literals with SafeWrite. Each FastXml path runs with name validation enabled and disabled. A `Trusted` suffix identifies names checked in advance. The [runtime charts](writer-comparison.md) compare compact Samplelib output without a declaration against the previous writer. Setup validates the reference with an independent reader and checks FastXml bytes before timing.
 
 Run all writer paths with the following command. Dry jobs validate the harness and cannot establish performance differences.
 

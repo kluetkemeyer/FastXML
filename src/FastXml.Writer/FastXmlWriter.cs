@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Unicode;
 
@@ -17,6 +18,8 @@ public ref struct FastXmlWriter : IDisposable
 {
     /// <summary>Suppresses the leading line break and indentation, including in pretty mode.</summary>
     public const int Inline = -1;
+
+    private static readonly SearchValues<byte> _plainAscii = CreatePlainAscii();
 
     private readonly Stream _stream;
     private WriterPath? _path;
@@ -291,17 +294,21 @@ public ref struct FastXmlWriter : IDisposable
         }
     }
 
-    /// <summary>Starts a validated tag, borrowing its name only through this call.</summary>
+    /// <summary>Starts a tag, borrowing its name only through this call.</summary>
     private void StartElement(scoped XmlInput name, int indentationLevel, bool keepOpen)
     {
         EnsureWritable();
-        name.ValidateName();
+        if (Options.ValidateNames)
+        {
+            name.ValidateName();
+        }
+
         ValidateDepth(indentationLevel);
         FinishStart();
         _path?.Start(name, keepOpen);
         Indent(indentationLevel);
         _hasOutput = true;
-        Append("<"u8);
+        AppendByte((byte)'<');
         AppendName(name);
         _pending = keepOpen;
     }
@@ -310,7 +317,11 @@ public ref struct FastXmlWriter : IDisposable
     private void EndElement(scoped XmlInput name, int indentationLevel)
     {
         EnsureWritable();
-        name.ValidateName();
+        if (Options.ValidateNames)
+        {
+            name.ValidateName();
+        }
+
         ValidateDepth(indentationLevel);
         _path?.FinishAttributes();
         _path?.Pop(name);
@@ -325,12 +336,12 @@ public ref struct FastXmlWriter : IDisposable
         AppendEndTag(name);
     }
 
-    /// <summary>Writes the long form of a closing tag for an already validated name.</summary>
+    /// <summary>Writes the long form of a closing tag for a checked or trusted name.</summary>
     private void AppendEndTag(scoped XmlInput name)
     {
         Append("</"u8);
         AppendName(name);
-        Append(">"u8);
+        AppendByte((byte)'>');
     }
 
     /// <summary>Emits an empty element using the same root and pending-tag rules.</summary>
@@ -344,7 +355,7 @@ public ref struct FastXmlWriter : IDisposable
     private void WriteElementCore(scoped XmlInput name, scoped XmlInput value, int indentationLevel)
     {
         StartElement(name, indentationLevel, keepOpen: false);
-        Append(">"u8);
+        AppendByte((byte)'>');
         WriteContent(value, ContentKind.Text);
         AppendEndTag(name);
     }
@@ -358,13 +369,17 @@ public ref struct FastXmlWriter : IDisposable
             throw new InvalidOperationException("Attributes require a pending start tag.");
         }
 
-        name.ValidateName();
+        if (Options.ValidateNames)
+        {
+            name.ValidateName();
+        }
+
         _path?.AddAttribute(name);
-        Append(" "u8);
+        AppendByte((byte)' ');
         AppendName(name);
         Append("=\""u8);
         WriteContent(value, ContentKind.Attribute);
-        Append("\""u8);
+        AppendByte((byte)'"');
     }
 
     /// <summary>Writes text, closing the attribute list even for an empty value.</summary>
@@ -431,7 +446,7 @@ public ref struct FastXmlWriter : IDisposable
         AppendName(target);
         if (!data.IsEmpty)
         {
-            Append(" "u8);
+            AppendByte((byte)' ');
             WriteContent(data, ContentKind.Literal);
         }
 
@@ -468,7 +483,7 @@ public ref struct FastXmlWriter : IDisposable
         if (_pending)
         {
             _path?.FinishAttributes();
-            Append(">"u8);
+            AppendByte((byte)'>');
             _pending = false;
         }
     }
@@ -586,7 +601,7 @@ public ref struct FastXmlWriter : IDisposable
         }
     }
 
-    /// <summary>Copies an already validated name, encoding directly into the scratch buffer when possible.</summary>
+    /// <summary>Copies a checked or trusted name, encoding directly into the scratch buffer when possible.</summary>
     private void AppendName(scoped XmlInput name)
     {
         if (name.Text is null)
@@ -631,9 +646,31 @@ public ref struct FastXmlWriter : IDisposable
         }
     }
 
+    /// <summary>Collects printable ASCII that needs no escaping in any content context.</summary>
+    private static SearchValues<byte> CreatePlainAscii()
+    {
+        Span<byte> allowed = stackalloc byte[95];
+        int length = 0;
+        for (byte value = 32; value <= 126; value++)
+        {
+            if (value is not ((byte)'&' or (byte)'<' or (byte)'>' or (byte)'"'))
+            {
+                allowed[length++] = value;
+            }
+        }
+
+        return SearchValues.Create(allowed[..length]);
+    }
+
     /// <summary>Validates XML characters and emits contiguous unescaped runs without transcoding.</summary>
     private void WriteUtf8(scoped ReadOnlySpan<byte> bytes, ContentKind kind)
     {
+        if (!bytes.ContainsAnyExcept(_plainAscii))
+        {
+            Append(bytes);
+            return;
+        }
+
         int start = 0;
         for (int i = 0; i < bytes.Length; i++)
         {
@@ -683,7 +720,19 @@ public ref struct FastXmlWriter : IDisposable
         Append(bytes[start..]);
     }
 
+    /// <summary>Writes a single markup byte without constructing or copying a span.</summary>
+    private void AppendByte(byte value)
+    {
+        if (_count == _buffer.Length)
+        {
+            Drain();
+        }
+
+        _buffer[_count++] = value;
+    }
+
     /// <summary>Buffers short runs and forwards large runs directly, even with one byte of scratch space.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void Append(scoped ReadOnlySpan<byte> bytes)
     {
         if (bytes.Length > _buffer.Length - _count)

@@ -14,6 +14,18 @@ public readonly record struct FastXmlWriterOptions
     /// <summary>Gets or sets whether to track and validate the open XML path. Defaults to false.</summary>
     public bool SafeWrite { get; init; }
 
+    /// <summary>Gets or sets whether to validate element and attribute names. Defaults to true.</summary>
+    /// <remarks>
+    /// Disable only for correctly encoded XML names verified in advance, for example by a source generator.
+    /// Invalid names can produce malformed XML even with SafeWrite. Values and processing instruction
+    /// targets remain checked.
+    /// </remarks>
+    public bool ValidateNames
+    {
+        get => !field;
+        init => field = !value;
+    }
+
     /// <summary>Gets or sets whether to insert line breaks and indentation. Defaults to true.</summary>
     public bool PrettyPrint
     {

@@ -45,7 +45,8 @@ public class WriterBenchmarks : IDisposable
     }
 
     /// <summary>Validates each FastXml path against the exact reference bytes outside the timed region.</summary>
-    [GlobalSetup(Targets = [nameof(FastStrings), nameof(FastUtf8), nameof(SafeUtf8)])]
+    [GlobalSetup(Targets = [nameof(FastStrings), nameof(FastUtf8), nameof(SafeUtf8),
+        nameof(FastStringsTrusted), nameof(FastUtf8Trusted), nameof(SafeUtf8Trusted)])]
     public void PrepareComparison()
     {
         PrepareReference();
@@ -55,6 +56,12 @@ public class WriterBenchmarks : IDisposable
         FastUtf8();
         CheckBytes(reference);
         SafeUtf8();
+        CheckBytes(reference);
+        FastStringsTrusted();
+        CheckBytes(reference);
+        FastUtf8Trusted();
+        CheckBytes(reference);
+        SafeUtf8Trusted();
         CheckBytes(reference);
     }
 
@@ -117,10 +124,17 @@ public class WriterBenchmarks : IDisposable
 
     /// <summary>Writes the same strings with explicit depth and caller-provided scratch space.</summary>
     [Benchmark]
-    public long FastStrings()
+    public long FastStrings() => WriteStrings(validateNames: true);
+
+    /// <summary>Uses the same strings with names checked in advance.</summary>
+    [Benchmark]
+    public long FastStringsTrusted() => WriteStrings(validateNames: false);
+
+    /// <summary>Renders the string workload with the requested name policy.</summary>
+    private long WriteStrings(bool validateNames)
     {
         _output.SetLength(0);
-        var options = new FastXmlWriterOptions { PrettyPrint = PrettyPrint };
+        var options = new FastXmlWriterOptions { PrettyPrint = PrettyPrint, ValidateNames = validateNames };
         using (var writer = new FastXmlWriter(_output, stackalloc byte[4096], options))
         {
             if (Items == 0)
@@ -163,11 +177,19 @@ public class WriterBenchmarks : IDisposable
     [Benchmark]
     public long SafeUtf8() => WriteUtf8(true);
 
+    /// <summary>Uses UTF-8 literals with names checked in advance.</summary>
+    [Benchmark]
+    public long FastUtf8Trusted() => WriteUtf8(safe: false, validateNames: false);
+
+    /// <summary>Checks document structure while trusting prevalidated UTF-8 names.</summary>
+    [Benchmark]
+    public long SafeUtf8Trusted() => WriteUtf8(safe: true, validateNames: false);
+
     /// <summary>Renders a complete document into the preallocated destination.</summary>
-    private long WriteUtf8(bool safe)
+    private long WriteUtf8(bool safe, bool validateNames = true)
     {
         _output.SetLength(0);
-        var options = new FastXmlWriterOptions { SafeWrite = safe, PrettyPrint = PrettyPrint };
+        var options = new FastXmlWriterOptions { SafeWrite = safe, PrettyPrint = PrettyPrint, ValidateNames = validateNames };
         using (var writer = new FastXmlWriter(_output, stackalloc byte[4096], options))
         {
             if (Items == 0)

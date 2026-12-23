@@ -23,7 +23,7 @@ public class BookCatalogBenchmarks : IDisposable
     [Params(false, true)]
     public bool Declaration { get; set; }
 
-    /// <summary>Calculates the count, parses the reference and checks all four FastXml paths before timing.</summary>
+    /// <summary>Calculates the count, parses the reference and checks all FastXml paths before timing.</summary>
     [GlobalSetup]
     public void Prepare()
     {
@@ -54,6 +54,14 @@ public class BookCatalogBenchmarks : IDisposable
         SafeStrings();
         CheckBytes(expected);
         SafeUtf8();
+        CheckBytes(expected);
+        FastStringsTrusted();
+        CheckBytes(expected);
+        FastUtf8Trusted();
+        CheckBytes(expected);
+        SafeStringsTrusted();
+        CheckBytes(expected);
+        SafeUtf8Trusted();
         CheckBytes(expected);
         Console.WriteLine($"Catalog verified with {_books} books and {bytes} UTF-8 bytes.");
     }
@@ -87,17 +95,33 @@ public class BookCatalogBenchmarks : IDisposable
     [Benchmark]
     public long FastStrings() => WriteCatalog(utf8: false, safe: false);
 
+    /// <summary>Repeats FastStrings with element and attribute names checked in advance.</summary>
+    [Benchmark]
+    public long FastStringsTrusted() => WriteCatalog(utf8: false, safe: false, validateNames: false);
+
     /// <summary>Generates the catalog from UTF-8 literals with caller-managed nesting.</summary>
     [Benchmark]
     public long FastUtf8() => WriteCatalog(utf8: true, safe: false);
+
+    /// <summary>Repeats FastUtf8 with element and attribute names checked in advance.</summary>
+    [Benchmark]
+    public long FastUtf8Trusted() => WriteCatalog(utf8: true, safe: false, validateNames: false);
 
     /// <summary>Generates the catalog from strings with structural checks.</summary>
     [Benchmark]
     public long SafeStrings() => WriteCatalog(utf8: false, safe: true);
 
+    /// <summary>Repeats SafeStrings with element and attribute names checked in advance.</summary>
+    [Benchmark]
+    public long SafeStringsTrusted() => WriteCatalog(utf8: false, safe: true, validateNames: false);
+
     /// <summary>Generates the catalog from UTF-8 literals with structural checks.</summary>
     [Benchmark]
     public long SafeUtf8() => WriteCatalog(utf8: true, safe: true);
+
+    /// <summary>Repeats SafeUtf8 with element and attribute names checked in advance.</summary>
+    [Benchmark]
+    public long SafeUtf8Trusted() => WriteCatalog(utf8: true, safe: true, validateNames: false);
 
     /// <summary>Counts complete books until the UTF-8 document first reaches the decimal target.</summary>
     private (int Books, int Bytes) CalculateSize()
@@ -177,14 +201,15 @@ public class BookCatalogBenchmarks : IDisposable
     }
 
     /// <summary>Writes every field directly, keeping both loops free of input parsing and materialized books.</summary>
-    private long WriteCatalog(bool utf8, bool safe)
+    private long WriteCatalog(bool utf8, bool safe, bool validateNames = true)
     {
         _output.SetLength(0);
         var options = new FastXmlWriterOptions
         {
             PrettyPrint = PrettyPrint,
             WriteXmlDeclaration = Declaration,
-            SafeWrite = safe
+            SafeWrite = safe,
+            ValidateNames = validateNames
         };
         using (var writer = new FastXmlWriter(_output, stackalloc byte[4096], options))
         {

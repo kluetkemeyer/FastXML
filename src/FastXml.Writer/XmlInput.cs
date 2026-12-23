@@ -32,6 +32,13 @@ internal readonly ref struct XmlInput
         for (int i = 0; i < length;)
         {
             int value = Text is null ? Bytes[i] : Text[i];
+            // ASCII letters are valid at every position in either encoding.
+            if (char.IsAsciiLetter((char)value))
+            {
+                i++;
+                continue;
+            }
+
             int width = 1;
             if (value >= 128)
             {
@@ -55,9 +62,9 @@ internal readonly ref struct XmlInput
         }
     }
 
-    /// <summary>Tests the XML 1.0 Fifth Edition NameStartChar ranges, including supplementary scalars.</summary>
+    /// <summary>Tests the remaining XML 1.0 NameStartChar ranges after the ASCII letter check.</summary>
     private static bool IsNameStart(int value) => value is
-        >= 'A' and <= 'Z' or >= 'a' and <= 'z' or '_' or ':' or
+        '_' or ':' or
         >= 0xC0 and <= 0xD6 or >= 0xD8 and <= 0xF6 or >= 0xF8 and <= 0x2FF or
         >= 0x370 and <= 0x37D or >= 0x37F and <= 0x1FFF or >= 0x200C and <= 0x200D or
         >= 0x2070 and <= 0x218F or >= 0x2C00 and <= 0x2FEF or >= 0x3001 and <= 0xD7FF or

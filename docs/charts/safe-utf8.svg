@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="510" viewBox="0 0 960 510" role="img" aria-labelledby="title description">
+<title id="title">UTF-8 input · SafeWrite on</title>
+<desc id="description">Median milliseconds for compact Samplelib output without a declaration. Lower is faster. Labels show the time at 30 MB.</desc>
+<rect width="960" height="510" rx="14" fill="#ffffff"/>
+<g font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#34445a">
+<text x="36" y="40" font-weight="700" font-size="24" fill="#152746">UTF-8 input · SafeWrite on</text>
+<text x="36" y="68">Compact XML without declaration · Median time in ms · Lower is faster</text>
+<text x="937" y="68" text-anchor="end" font-weight="600">At 30 MB (ms)</text>
+<path d='M72 440 H642' stroke='#dae1ec'/><text x='60' y='446' text-anchor='end'>0</text>
+<path d='M72 374 H642' stroke='#dae1ec'/><text x='60' y='380' text-anchor='end'>50</text>
+<path d='M72 308 H642' stroke='#dae1ec'/><text x='60' y='314' text-anchor='end'>100</text>
+<path d='M72 242 H642' stroke='#dae1ec'/><text x='60' y='248' text-anchor='end'>150</text>
+<path d='M72 176 H642' stroke='#dae1ec'/><text x='60' y='182' text-anchor='end'>200</text>
+<path d='M72 110 H642' stroke='#dae1ec'/><text x='60' y='116' text-anchor='end'>250</text>
+<text x='167' y='465' text-anchor='middle'>5</text>
+<text x='262' y='465' text-anchor='middle'>10</text>
+<text x='357' y='465' text-anchor='middle'>15</text>
+<text x='452' y='465' text-anchor='middle'>20</text>
+<text x='642' y='465' text-anchor='middle'>30</text>
+<text x='357' y='494' text-anchor='middle'>Samplelib input size (MB)</text>
+<polyline points='167,379 262,317 357,275 452,225 642,156' fill='none' stroke='#b45309' stroke-width='3.5' stroke-dasharray='5 5'/>
+<circle cx='167' cy='379' r='4' fill='white' stroke='#b45309' stroke-width='2.5'/>
+<circle cx='262' cy='317' r='4' fill='white' stroke='#b45309' stroke-width='2.5'/>
+<circle cx='357' cy='275' r='4' fill='white' stroke='#b45309' stroke-width='2.5'/>
+<circle cx='452' cy='225' r='4' fill='white' stroke='#b45309' stroke-width='2.5'/>
+<circle cx='642' cy='156' r='4' fill='white' stroke='#b45309' stroke-width='2.5'/>
+<path d='M650 156 L675 156 H686' stroke='#b45309' fill='none'/>
+<g fill='#b45309' font-weight='600'><text x='696' y='161'>Previous FastXml</text><text x='937' y='161' text-anchor='end'>215.06</text></g>
+<polyline points='167,414 262,386 357,357 452,336 642,284' fill='none' stroke='#304ec4' stroke-width='3.5' stroke-dasharray='none'/>
+<circle cx='167' cy='414' r='4' fill='white' stroke='#304ec4' stroke-width='2.5'/>
+<circle cx='262' cy='386' r='4' fill='white' stroke='#304ec4' stroke-width='2.5'/>
+<circle cx='357' cy='357' r='4' fill='white' stroke='#304ec4' stroke-width='2.5'/>
+<circle cx='452' cy='336' r='4' fill='white' stroke='#304ec4' stroke-width='2.5'/>
+<circle cx='642' cy='284' r='4' fill='white' stroke='#304ec4' stroke-width='2.5'/>
+<path d='M650 284 L675 284 H686' stroke='#304ec4' fill='none'/>
+<g fill='#304ec4' font-weight='600'><text x='696' y='289'>New · names checked</text><text x='937' y='289' text-anchor='end'>117.90</text></g>
+<polyline points='167,416 262,388 357,369 452,340 642,299' fill='none' stroke='#34445a' stroke-width='3.5' stroke-dasharray='12 5'/>
+<circle cx='167' cy='416' r='4' fill='white' stroke='#34445a' stroke-width='2.5'/>
+<circle cx='262' cy='388' r='4' fill='white' stroke='#34445a' stroke-width='2.5'/>
+<circle cx='357' cy='369' r='4' fill='white' stroke='#34445a' stroke-width='2.5'/>
+<circle cx='452' cy='340' r='4' fill='white' stroke='#34445a' stroke-width='2.5'/>
+<circle cx='642' cy='299' r='4' fill='white' stroke='#34445a' stroke-width='2.5'/>
+<path d='M650 299 L675 330 H686' stroke='#34445a' fill='none'/>
+<g fill='#34445a' font-weight='600'><text x='696' y='335'>.NET XmlWriter</text><text x='937' y='335' text-anchor='end'>106.75</text></g>
+<polyline points='167,420 262,399 357,380 452,359 642,321' fill='none' stroke='#007766' stroke-width='3.5' stroke-dasharray='none'/>
+<circle cx='167' cy='420' r='4' fill='white' stroke='#007766' stroke-width='2.5'/>
+<circle cx='262' cy='399' r='4' fill='white' stroke='#007766' stroke-width='2.5'/>
+<circle cx='357' cy='380' r='4' fill='white' stroke='#007766' stroke-width='2.5'/>
+<circle cx='452' cy='359' r='4' fill='white' stroke='#007766' stroke-width='2.5'/>
+<circle cx='642' cy='321' r='4' fill='white' stroke='#007766' stroke-width='2.5'/>
+<path d='M650 321 L675 376 H686' stroke='#007766' fill='none'/>
+<g fill='#007766' font-weight='600'><text x='696' y='381'>New · names trusted</text><text x='937' y='381' text-anchor='end'>90.02</text></g>
+</g></svg>

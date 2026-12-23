@@ -6,7 +6,9 @@ FastXML provides a UTF-8 XML writer for .NET. The planned serializer design sepa
 
 ## Choosing a writer
 
-For small UTF-8 documents, FastXmlWriter had lower mean write times than `System.Xml.XmlWriter` in the measured workloads. With caller-provided scratch space and a preallocated destination, both unchecked FastXml paths measured 0 B of managed allocation per document. The framework writer was faster on the 256-item catalog. See the [benchmark results, trade-offs and reproduction steps](docs/writer-benchmarks.md).
+For applications that already have UTF-8 data, FastXmlWriter can reduce both write time and managed allocations. Generating the compact 50 MB book catalog without a declaration took 60.09 ms with name validation and 44.53 ms with prevalidated names, compared with 71.85 ms for `System.Xml.XmlWriter` using typed IDs. For string inputs the framework writer was faster than the default FastXml string path in this case. See the [runtime charts](docs/writer-comparison.md) and [synthetic benchmarks](docs/writer-benchmarks.md).
+
+`ValidateNames` defaults to true. Only set it to false when every element and attribute name is already verified, for example during serializer generation. `SafeWrite` independently checks document structure. See the [writer contract](docs/design.md#utf-8-writer).
 
 The [offline Samplelib comparison](docs/samplelib-benchmarks.md) covers 22 XML documents up to 30 MB, including namespaces, mixed content and deep nesting. All inputs are in the repository.
 
