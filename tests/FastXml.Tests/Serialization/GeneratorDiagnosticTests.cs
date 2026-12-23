@@ -1,6 +1,3 @@
-using System.Reflection;
-using System.Xml.Serialization;
-using FastXml.SourceGenerator;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Xunit;
@@ -10,20 +7,18 @@ namespace FastXml.Tests.Serialization;
 /// <summary>Compiles synthetic declarations to exercise generator failures without breaking the test build.</summary>
 public sealed class GeneratorDiagnosticTests
 {
-    private static readonly MetadataReference[] _references =
-    [
-        MetadataReference.CreateFromFile(typeof(object).Assembly.Location),
-        MetadataReference.CreateFromFile(Assembly.Load("System.Runtime").Location),
-        MetadataReference.CreateFromFile(Assembly.Load("System.Xml.ReaderWriter").Location),
-        MetadataReference.CreateFromFile(Assembly.Load("System.Collections").Location),
-        MetadataReference.CreateFromFile(typeof(XmlRootAttribute).Assembly.Location),
-        MetadataReference.CreateFromFile(typeof(FastXmlSerializableAttribute).Assembly.Location),
-        MetadataReference.CreateFromFile(typeof(FastXmlWriter).Assembly.Location)
-    ];
-
     /// <summary>Unsupported mappings fail at a source location before any partial serializer is emitted.</summary>
     [Theory]
     [InlineData("[XmlElement(IsNullable = false)] public int? Number;")]
+    [InlineData("public int Value; [XmlIgnore] public int ValueSpecified;")]
+    [InlineData("public int Value; [XmlIgnore] public bool? ValueSpecified { get; set; }")]
+    [InlineData("public int Value; [XmlIgnore] public bool ValueSpecified { get; private set; }")]
+    [InlineData("public int Value; [XmlIgnore] public static bool ValueSpecified;")]
+    [InlineData("[XmlElement(IsNullable = true)] public int Number;")]
+    [InlineData("[XmlArrayItem(IsNullable = false)] public int?[] Values;")]
+    [InlineData("[XmlElement(IsNullable = false)] public int?[] Values;")]
+    [InlineData("[XmlAttribute] public int? Number;")]
+    [InlineData("[XmlRoot(IsNullable = true)] public struct Point { public int X; } public Point Position;")]
     [InlineData("public enum Kind { A, B = 0 } public Kind Value;")]
     [InlineData("public enum Kind { A, [XmlEnum(\"A\")] B } public Kind Value;")]
     [InlineData("[XmlInclude(typeof(B))] public class A {} public class B {} public A Item;")]
@@ -95,11 +90,6 @@ public sealed class GeneratorDiagnosticTests
             {{marker}}
             public sealed class Sample { {{body}} }
             """);
-        var compilation = CSharpCompilation.Create("ModelTests", [syntax], _references,
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
-        GeneratorDriver driver = CSharpGeneratorDriver.Create(new FastXmlSourceGenerator());
-        driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out _);
-        Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
-        return driver.GetRunResult();
+        return new GeneratorFixture().Run(GeneratorFixture.Compile(syntax), out _);
     }
 }

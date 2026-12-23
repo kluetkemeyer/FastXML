@@ -127,7 +127,18 @@ internal static class SerializerEmitter
         int position = 0;
         foreach (var member in mapping.Members.OrderByDescending(m => m.Attribute))
         {
+            // Guard the complete write, including the getter, the namespace declaration and the nil branch.
+            if (member.Specified != SpecifiedAccess.None)
+            {
+                source.AppendLine($"        if (model.@{member.Name}Specified)");
+                source.AppendLine("        {");
+            }
+
             WriteMember(source, member, prefix, position++);
+            if (member.Specified != SpecifiedAccess.None)
+            {
+                source.AppendLine("        }");
+            }
         }
 
         if (trackPath && !mapping.Struct)
@@ -200,7 +211,15 @@ internal static class SerializerEmitter
             var member = mapping.Members[i];
             if (member.Collection is null && member.NestedIndex < 0 && member.Choices.Count == 0)
             {
-                source.AppendLine($"            case {i}: model.@{member.Name} = {ConvertValue(member, "text")}; break;");
+                string assign = $"model.@{member.Name} = {ConvertValue(member, "text")};";
+                if (member.Specified == SpecifiedAccess.ReadWrite && !member.Text)
+                {
+                    // The framework marks elements before assignment and attributes afterwards.
+                    string mark = $"model.@{member.Name}Specified = true;";
+                    assign = member.Attribute ? $"{assign} {mark}" : $"{mark} {assign}";
+                }
+
+                source.AppendLine($"            case {i}: {assign} break;");
             }
         }
 

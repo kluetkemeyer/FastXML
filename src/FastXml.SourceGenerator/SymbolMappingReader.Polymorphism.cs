@@ -36,7 +36,7 @@ internal sealed partial class SymbolMappingReader
 
     /// <summary>Builds a closed list of concrete alternatives without registering them on the base type.</summary>
     private MemberMapping? MapChoices(string name, ITypeSymbol declared, ITypeSymbol value, bool collection,
-        AttributeData[] attributes, string? memberNamespace, int? order)
+        AttributeData[] attributes, string? memberNamespace, int? order, SpecifiedAccess specified)
     {
         var wrapper = attributes.FirstOrDefault(a => a.AttributeClass!.Name == "XmlArrayAttribute");
         bool wrapped = attributes.Any(a => a.AttributeClass!.Name == "XmlArrayItemAttribute");
@@ -83,7 +83,7 @@ internal sealed partial class SymbolMappingReader
             choices[0].Name, choices[0].XmlNamespace, choices.Count == 1 && choices[0].Nullable) : null;
         bool nullable = wrapped ? Nullable(wrapper, false) : !collection && choices.Count == 1 && choices[0].Nullable;
         return new MemberMapping(name, wrapped ? xmlName : choices[0].Name, false, ScalarKind.Empty,
-            -1, nullable, false, wrapped ? xmlNamespace : choices[0].XmlNamespace, sequence, choices, order: order);
+            -1, nullable, false, wrapped ? xmlNamespace : choices[0].XmlNamespace, sequence, specified, choices, order: order);
     }
 
     /// <summary>Accepts a Type from the constructor or the named argument.</summary>

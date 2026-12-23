@@ -6,7 +6,7 @@ internal sealed class MemberMapping
     /// <summary>Captures the CLR member, XML slot and invariant conversion.</summary>
     internal MemberMapping(string name, string xmlName, bool attribute, ScalarKind scalar,
         int nestedIndex, bool nullable, bool text, string? xmlNamespace, CollectionMapping? collection,
-        IReadOnlyList<ElementChoice>? choices = null, bool optionalValue = false,
+        SpecifiedAccess specified, IReadOnlyList<ElementChoice>? choices = null, bool optionalValue = false,
         IReadOnlyDictionary<string, string>? enumTokens = null, int? order = null, bool structValue = false)
     {
         Name = name;
@@ -18,6 +18,7 @@ internal sealed class MemberMapping
         Text = text;
         XmlNamespace = xmlNamespace;
         Collection = collection;
+        Specified = specified;
         Choices = choices ?? [];
         OptionalValue = optionalValue;
         EnumTokens = enumTokens;
@@ -26,6 +27,7 @@ internal sealed class MemberMapping
     }
 
     internal IReadOnlyList<ElementChoice> Choices { get; }
+    internal SpecifiedAccess Specified { get; }
     internal int? Order { get; }
     internal bool StructValue { get; }
     internal bool OptionalValue { get; }

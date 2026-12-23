@@ -33,7 +33,7 @@ Each row applies in both directions. An expanded name consists of the namespace 
 | `XmlType` | `TypeName`, `Namespace` | Identity for type lookup, including qualified `xsi:type` values. |
 | `XmlElement` | `ElementName`, `Namespace`, `Type`, `Order`, `IsNullable` | One child for a singleton or repeated children for a flat sequence. Multiple declarations select distinct concrete types by name. |
 | `XmlAttribute` | `AttributeName`, `Namespace` | One scalar or enum attribute. No complex values or collections. |
-| `XmlIgnore` | Marker | Exclude the member from writing and assignment. |
+| `XmlIgnore` | Marker | Exclude the member's own XML slot. A presence flag can still control another member. |
 | `XmlArray` | `ElementName`, `Namespace`, `Order`, `IsNullable` | One collection wrapper containing ordered items. |
 | `XmlArrayItem` | `ElementName`, `Namespace`, `Type`, `IsNullable` | Select the name and concrete type of each direct item. |
 | `XmlText` | Marker | One scalar text slot alongside optional attributes. Reject child elements and multiple text slots. |
@@ -42,7 +42,16 @@ Each row applies in both directions. An expanded name consists of the namespace 
 
 The default root namespace is empty. The containing XML type namespace defaults to the namespace of the element introducing that type. Child elements inherit the containing type namespace unless explicitly overridden. An array item defaults to the wrapper namespace. Unqualified attributes always have the empty namespace. An explicit empty namespace resets the default. Resolve `xsi:type` as a QName in the element's own namespace context. Use separate lookup tables for attributes and children. Reject duplicate expanded names within either table, including those inherited from a base type.
 
-Reject conflicting roles, unsupported serialization metadata and unsupported options such as explicit `DataType` or `Form`. Other deferred features include mixed content, dictionaries, open generics, flags enums, `IXmlSerializable`, wildcards, `DefaultValue`, `ShouldSerializeX` and `XSpecified` conventions. Diagnose such mappings before use. Never silently drop a declared mapping or delegate to the framework serializer.
+Reject conflicting roles, unsupported serialization metadata and unsupported options such as explicit `DataType` or `Form`. Other deferred features include mixed content, dictionaries, open generics, flags enums, `IXmlSerializable`, wildcards, `DefaultValue` and `ShouldSerializeX`. Diagnose such mappings before use. Never silently drop a declared mapping or delegate to the framework serializer.
+
+### Optional members with XSpecified
+
+For a mapped CLR member `X`, look up a public instance Boolean field or readable property named `XSpecified` on its declaring type or a base type. Match the exact CLR name even when the XML name differs. Apply `XmlIgnore` to the companion to keep it out of the XML. Without it, an otherwise mappable companion also has its own XML slot and assignments follow document order.
+
+- On write, check the flag before reading the value. False omits the entire member, including any nil marker or collection wrapper. True applies the normal value and null rules.
+- On read, leave both initializers untouched when the member is absent. Set a writable flag to true for a present element (including empty or permitted nil), attribute or wrapper. For flat collections each item signals presence. Mark elements before assigning the value and attributes after assigning it.
+- Readonly fields and getter-only properties control output only. An `XmlText` member also uses its flag only on write. With no text node, the reader retains the text initializer.
+- Ignore non-public namesakes. Diagnose a matching public member with an invalid type, a static declaration, an inaccessible getter or a non-public or init-only setter.
 
 ## Values and presence
 

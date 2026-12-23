@@ -18,7 +18,13 @@ The [contract](mapping-contract.md) distinguishes reference behavior from FastXM
 
 The [generated member tests](../tests/FastXml.Tests/Serialization/GeneratedMemberTests.cs) cross-read public struct fields, nested values, namespace resets, same-name alternatives and inherited order. The [diagnostic tests](../tests/FastXml.Tests/Serialization/GeneratorDiagnosticTests.cs) compile invalid declarations and require FXM001 with a source location.
 
+The [generator model tests](../tests/FastXml.Tests/Serialization/GeneratorModelTests.cs) compile and load synthetic consumers for partial, nested, polymorphic, recursive and generic models. [CrossRead](../tests/FastXml.Tests/Serialization/GeneratedMappingFixture.cs) checks FastXML output with the .NET XmlSerializer and reads .NET output with FastStaticXmlSerializer. It compares both writers against independent XML and exercises the generated reader with one-byte reads.
+
+The [incremental tests](../tests/FastXml.Tests/Serialization/GeneratorIncrementalTests.cs) reuse one Roslyn driver across edits to members, referenced types and assembly markers. They verify cached output for identical input, stable source for an independent root, and recovery after an invalid edit. The generator observes the whole compilation, so unchanged source after an edit does not imply per-root caching.
+
 ## Correctness matrix
+
+The [Specified tests](../tests/FastXml.Tests/Serialization/SpecifiedTests.cs) compare both writers with independent XML and inspect the deserialized flags in both directions. The [small models](../tests/FastXml.Tests/Mapping/SpecifiedModels.cs) isolate member roles, missing values, nil, collections, inheritance, setter order and read-only flags. The generator tests compile the public field pattern used by schema tools. The native position check exercises both a supplied row and a suppressed row.
 
 Use deterministic synthetic data and descriptive English names such as `MismatchedEndTagFailsBeforeEmission`. Group tests by component and behavior. Exercise simple, composite, boundary and negative cases independently. For failures assert the exception or diagnostic, output state and resource cleanup.
 

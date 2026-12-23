@@ -40,12 +40,21 @@ internal static class Program
     private static void CheckPosition(MemoryStream buffer)
     {
         buffer.SetLength(0);
-        FastStaticXmlSerializer.Serialize(buffer, new Position { Shelf = 2, Row = 4, Section = 6 }, _compact);
+        FastStaticXmlSerializer.Serialize(buffer, new Position { Shelf = 2, Row = 4, RowSpecified = true, Section = 6 }, _compact);
         buffer.Position = 0;
         var copy = FastStaticXmlSerializer.Deserialize<Position>(buffer);
-        if (copy.Shelf != 2 || copy.Row != 4 || copy.Section != 6)
+        if (copy.Shelf != 2 || copy.Row != 4 || !copy.RowSpecified || copy.Section != 6)
         {
             throw new InvalidOperationException("Incorrect ordered struct round trip.");
+        }
+
+        buffer.SetLength(0);
+        copy.RowSpecified = false;
+        FastStaticXmlSerializer.Serialize(buffer, copy, _compact);
+        buffer.Position = 0;
+        if (FastStaticXmlSerializer.Deserialize<Position>(buffer) is not { Row: 0, RowSpecified: false, Shelf: 2, Section: 6 })
+        {
+            throw new InvalidOperationException("Unexpected optional row.");
         }
     }
 

@@ -67,6 +67,12 @@ internal static class CollectionReaderEmitter
 
             source.AppendLine($"                case {i}:");
             source.AppendLine("                {");
+            if (member.Specified == SpecifiedAccess.ReadWrite)
+            {
+                // A wrapper is present even when nil or empty. Flat items mark their shared slot on arrival.
+                source.AppendLine($"                    model.@{member.Name}Specified = true;");
+            }
+
             if (member.Collection is null)
             {
                 source.AppendLine($"                    model.@{member.Name} = {ReadValue(member, member.Nullable, prefix)};");

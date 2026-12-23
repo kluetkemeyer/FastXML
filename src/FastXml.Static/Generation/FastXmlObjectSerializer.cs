@@ -225,20 +225,30 @@ public abstract class FastXmlObjectSerializer<T> : IFastXmlSerializer<T>
         }
 
         reader.MoveToElement();
-        if (TextSlot >= 0)
+        bool empty = reader.IsEmptyElement;
+        reader.ReadStartElement();
+        if (empty)
         {
-            Assign(ref model, TextSlot, ReadScalar(reader, hasAttributes: true));
             return model;
         }
 
-        bool empty = reader.IsEmptyElement;
-        reader.ReadStartElement();
-        if (!empty)
+        if (TextSlot >= 0)
         {
-            ReadElements(reader, ref model, seen, inherited);
-            reader.ReadEndElement();
+            // XmlText has no member element. With no text node, keep the constructor value.
+            if (reader.MoveToContent() == XmlNodeType.EndElement)
+            {
+                reader.ReadEndElement();
+            }
+            else
+            {
+                Assign(ref model, TextSlot, ReadScalarContent(reader, static text => text.ToString()));
+            }
+
+            return model;
         }
 
+        ReadElements(reader, ref model, seen, inherited);
+        reader.ReadEndElement();
         return model;
     }
 
@@ -412,11 +422,12 @@ public abstract class FastXmlObjectSerializer<T> : IFastXmlSerializer<T>
 
         bool empty = reader.IsEmptyElement;
         reader.ReadStartElement();
-        if (empty)
-        {
-            return convert([]);
-        }
+        return empty ? convert([]) : ReadScalarContent(reader, convert);
+    }
 
+    /// <summary>Reads character data after the start tag and consumes the matching end tag.</summary>
+    private TResult ReadScalarContent<TResult>(XmlReader reader, Func<ReadOnlySpan<char>, TResult> convert)
+    {
         // Bound accumulation across text, CDATA and comments before appending each chunk.
         char[] chunk = ArrayPool<char>.Shared.Rent(128);
         try

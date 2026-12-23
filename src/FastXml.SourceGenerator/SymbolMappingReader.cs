@@ -215,15 +215,20 @@ internal sealed partial class SymbolMappingReader
 
         if (symbol.GetAttributes().Any(a =>
             a.AttributeClass?.ToDisplayString() == "System.ComponentModel.DefaultValueAttribute") ||
-            symbol.ContainingType.GetMembers("ShouldSerialize" + symbol.Name).OfType<IMethodSymbol>().Any() ||
-            symbol.ContainingType.GetMembers(symbol.Name + "Specified").Length > 0)
+            symbol.ContainingType.GetMembers("ShouldSerialize" + symbol.Name).OfType<IMethodSymbol>().Any())
         {
             error = "Remove conflicting roles or unsupported conditional serialization metadata.";
             return false;
         }
 
+        if (FindSpecified(symbol) is not { } specified)
+        {
+            error = $"Use a public instance Boolean field or readable property named '{symbol.Name}Specified' with a public setter or no setter.";
+            return false;
+        }
+
         var valueType = symbol is IFieldSymbol field ? field.Type : ((IPropertySymbol)symbol).Type;
-        var member = MapValue(symbol.Name, valueType, attributes, memberNamespace, out error);
+        var member = MapValue(symbol.Name, valueType, attributes, memberNamespace, specified, out error);
         if (member is null)
         {
             return false;
@@ -239,8 +244,46 @@ internal sealed partial class SymbolMappingReader
         return true;
     }
 
+    /// <summary>Finds the companion from the declaring type, independently of its own XML role or XmlIgnore.</summary>
+    private static SpecifiedAccess? FindSpecified(ISymbol member)
+    {
+        string name = member.Name + "Specified";
+        for (var level = member.ContainingType; level is not null; level = level.BaseType)
+        {
+            foreach (var candidate in level.GetMembers(name))
+            {
+                if (candidate.DeclaredAccessibility != Accessibility.Public || candidate is not (IFieldSymbol or IPropertySymbol))
+                {
+                    continue;
+                }
+
+                return candidate switch
+                {
+                    { IsStatic: true } => null,
+                    IFieldSymbol { Type.SpecialType: SpecialType.System_Boolean } field =>
+                        field.IsReadOnly ? SpecifiedAccess.ReadOnly : SpecifiedAccess.ReadWrite,
+                    IPropertySymbol
+                    {
+                        Type.SpecialType: SpecialType.System_Boolean,
+                        IsIndexer: false,
+                        GetMethod.DeclaredAccessibility: Accessibility.Public
+                    } property => property.SetMethod switch
+                    {
+                        null => SpecifiedAccess.ReadOnly,
+                        { DeclaredAccessibility: Accessibility.Public, IsInitOnly: false } => SpecifiedAccess.ReadWrite,
+                        _ => null
+                    },
+                    _ => null
+                };
+            }
+        }
+
+        return SpecifiedAccess.None;
+    }
+
     /// <summary>Resolves an ordinary member or the item type and shape of a sequence.</summary>
-    private MemberMapping? MapValue(string name, ITypeSymbol declared, AttributeData[] attributes, string? memberNamespace, out string error)
+    private MemberMapping? MapValue(string name, ITypeSymbol declared, AttributeData[] attributes, string? memberNamespace,
+        SpecifiedAccess specified, out string error)
     {
         error = "Use an element, scalar attribute, text value, one-dimensional array or List<T>.";
         var roles = attributes.Where(a => a.AttributeClass!.Name is "XmlArrayAttribute" or "XmlElementAttribute").ToArray();
@@ -257,7 +300,7 @@ internal sealed partial class SymbolMappingReader
         if (attributes.Any(a => a.AttributeClass!.Name is "XmlElementAttribute" or "XmlArrayItemAttribute" && ChoiceType(a) is not null))
         {
             error = "Use unique element names and distinct concrete types assignable to this member.";
-            return MapChoices(name, declared, value, collection, attributes, memberNamespace, order);
+            return MapChoices(name, declared, value, collection, attributes, memberNamespace, order, specified);
         }
 
         var underlying = Underlying(value);
@@ -328,7 +371,7 @@ internal sealed partial class SymbolMappingReader
         }
 
         return new MemberMapping(name, xmlName, attribute, scalar, nested, nullable, text, ns,
-            sequence, optionalValue: optional, enumTokens: tokens, order: order, structValue: value.IsValueType && nested >= 0);
+            sequence, specified, optionalValue: optional, enumTokens: tokens, order: order, structValue: value.IsValueType && nested >= 0);
     }
 
     /// <summary>Limits expanding generic definitions such as recursive models that add a type argument level per edge.</summary>

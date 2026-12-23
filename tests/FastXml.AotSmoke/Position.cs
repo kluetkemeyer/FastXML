@@ -17,6 +17,10 @@ public struct Position
     [XmlElement("id", Namespace = "urn:row", Order = 1)]
     public int Row { get; set; }
 
+    /// <summary>Gets or sets whether the row was supplied.</summary>
+    [XmlIgnore]
+    public bool RowSpecified { get; set; }
+
     /// <summary>Gets or sets the section number.</summary>
     [XmlElement("id", Order = 0)]
     public int Section { get; set; }
