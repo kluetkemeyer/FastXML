@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+branch=$(git symbolic-ref --short HEAD)
+case "$branch" in
+  main) echo "Create a topic branch first." >&2; exit 1 ;;
+esac
+for role in AUTHOR COMMITTER; do
+  case "$(git var GIT_${role}_IDENT)" in
+    *"@users.noreply.github.com>"*) ;;
+    *) echo "Use a GitHub no-reply address for $role." >&2; exit 1 ;;
+  esac
+done
+exec pwsh -NoProfile -File eng/guard.ps1 Staged

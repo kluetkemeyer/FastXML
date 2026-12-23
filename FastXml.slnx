@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FastXml.Writer/FastXml.Writer.csproj" />
+    <Project Path="src/FastXml.Static/FastXml.Static.csproj" />
+    <Project Path="src/FastXml.SourceGenerator/FastXml.SourceGenerator.csproj" />
+    <Project Path="src/FastXml.RuntimeGenerator/FastXml.RuntimeGenerator.csproj" />
+    <Project Path="src/FastXml.Dynamic/FastXml.Dynamic.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FastXml.Tests/FastXml.Tests.csproj" />
+    <Project Path="tests/FastXml.AotSmoke/FastXml.AotSmoke.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/FastXml.Benchmarks/FastXml.Benchmarks.csproj" />
+  </Folder>
+</Solution>

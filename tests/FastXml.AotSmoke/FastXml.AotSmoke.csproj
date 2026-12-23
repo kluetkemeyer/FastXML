@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>FastXml.AotSmoke</RootNamespace>
+    <!-- The entry point belongs to the implementation phase. -->
+    <OutputType Condition="Exists('Program.cs')">Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/FastXml.Static/FastXml.Static.csproj" />
+  </ItemGroup>
+</Project>
