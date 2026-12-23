@@ -32,7 +32,10 @@ Thumbs.db
 .env*
 *.env
 *.local.*
-[Ss]ecrets*/
+[Ss]ecret/
+[Ss]ecrets/
+[Ss]ecret.*
+[Ss]ecrets.*
 *.secrets.*
 appsettings*.json
 *.pfx
