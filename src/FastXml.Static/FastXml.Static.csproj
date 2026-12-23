@@ -4,6 +4,7 @@
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="FastXml.Dynamic" />
     <ProjectReference Include="../FastXml.Writer/FastXml.Writer.csproj" />
   </ItemGroup>
 </Project>

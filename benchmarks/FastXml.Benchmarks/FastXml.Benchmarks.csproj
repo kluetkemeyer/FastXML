@@ -4,6 +4,13 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../tests/Fixtures/DispatchProbeSerializer.cs" Link="DispatchProbeSerializer.cs" />
+    <Compile Include="../../tests/Fixtures/Book.cs" Link="Book.cs" />
+    <Compile Include="../../tests/Fixtures/BookShelf.cs" Link="BookShelf.cs" />
+    <ProjectReference Include="../../src/FastXml.SourceGenerator/FastXml.SourceGenerator.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../src/FastXml.Dynamic/FastXml.Dynamic.csproj" />
+    <ProjectReference Include="../../src/FastXml.Static/FastXml.Static.csproj" />
     <ProjectReference Include="../../src/FastXml.Writer/FastXml.Writer.csproj" />
     <PackageReference Include="BenchmarkDotNet" />
   </ItemGroup>

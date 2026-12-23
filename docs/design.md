@@ -1,6 +1,6 @@
 # Design constraints
 
-These are requirements for future changes. API spellings other than the required names and entry points remain proposals. No serializer exists in the scaffold.
+The writer and serializer entry points have executable contracts. Static generation supports the mapping profile below.
 
 ## Boundaries
 
@@ -12,9 +12,9 @@ These are requirements for future changes. API spellings other than the required
 | FastXml.RuntimeGenerator | Runtime mapping, generation and emission | Static contracts, no dependency on the dynamic facade |
 | FastXml.Dynamic | Dispatch and concurrency-safe caching | Runtime generator and static contracts |
 
-The runtime targets .NET 10 initially. The source generator targets .NET Standard 2.0 for compiler hosting. Connect it as an analyzer when implemented. Keep it out of the application's runtime dependency graph. Project boundaries do not determine package IDs. The writer and static projects enable AOT compatibility analysis. The smoke consumer references the static path only.
+The runtime targets .NET 10 initially. The source generator targets .NET Standard 2.0 for compiler hosting. Connect it as an analyzer. Keep it out of the application's runtime dependency graph. Project boundaries do not determine package IDs. The writer and static projects enable AOT compatibility analysis. The smoke consumer references the static path only.
 
-Use the namespace `FastXml` for public entry points. Names include `FastXmlWriter` and `FastXmlSerializer`. Keep static-only access distinct from the facade that can emit code. Avoid ambiguous public types across assemblies.
+The public entry points in `FastXml` are `FastXmlWriter`, `FastStaticXmlSerializer` and `FastDynamicXmlSerializer`. The two serializer classes have distinct names so a consumer can reference both assemblies.
 
 ## UTF-8 writer
 
@@ -53,13 +53,36 @@ Both modes require a pending tag for attributes and reject malformed character d
 
 ## Serialization
 
+Both static classes expose `void Serialize<T>(Stream stream, T value, FastXmlSerializerOptions options = default)` and `T Deserialize<T>(Stream stream)`. The caller owns the stream. The declared type selects the serializer. Both entry points reject a null stream before resolution.
+
+`FastXml.Static` owns the immutable options. Zero initialization forwards the writer's defaults for `PrettyPrint`, `WriteXmlDeclaration`, `IndentSize`, `IndentCharacter` and `NewLine`. Validation and structural checks remain library decisions. The assembly-level `FastXmlSerializableAttribute` selects a root for the analyzer. A module initializer registers the generated serializer when the consuming module loads.
+
+The `FastXml.Generation` namespace exposes `IFastXmlSerializer<T>` and `FastXmlSerializerRegistry.Register<T>` to code in consuming assemblies. Registration publishes one thread-safe instance per closed type. A competing registration throws `FastXmlSerializationException` and preserves the first instance. Each call checks the slot again, so later registration takes precedence on subsequent calls. The static facade rejects missing entries with the same exception type. Runtime generation and caching remain pending. The dynamic facade throws `NotImplementedException` for missing entries.
+
+### Generated mapping profile
+
+The [source generator](../src/FastXml.SourceGenerator) reads assembly markers and discovers reachable public classes. Concrete classes require a public parameterless constructor. Abstract declarations require a concrete choice. Each root has its own graph. The generator assigns an index before visiting a class's members so repeated and recursive references share a mapping. Only marked roots register. Declare each root in one assembly only. The [shared mapping source](../src/FastXml.Shared/Mapping) keeps names, roles, collection shapes and conversions independent of compiler symbols. FXM001 reports invalid declarations and duplicate registrations.
+
+- Map writable public properties and mutable fields. Plain base members precede derived ones and overrides reuse their slot. Honor XmlIgnore, XmlRoot, XmlType names, XmlElement and unqualified XmlAttribute. A single scalar XmlText can coexist with attributes. Supported scalars are string, bool, decimal, signed and unsigned 8/16/32/64-bit integers, float, double, Guid, DateTime, DateTimeOffset, byte arrays as Base64 and non-flags enums. XmlEnum supplies explicit tokens. Nullable scalar elements and items preserve zero and nil independently. DateTimeOffset requires a zone designator.
+- XmlInclude admits concrete descendants on the declaring model. Use the same XML type namespace for the declaration and its included types. Keep the declared element name and send the XML type identity in xsi:type. Resolve its QName in the current element's scope before constructing an object. Reject unknown names and abstract values without a discriminator. The generated allowlist uses exact CLR types on write and never loads runtime types from input.
+- XmlElement and XmlArrayItem can bind distinct local names to concrete alternatives for one member. All alternatives share the same singleton or sequence slot. Local choices cannot authorize a root or a different member. A named choice rejects a second discriminator. A null item with multiple possible names fails on write because it has no runtime type to select a name.
+- A nested object takes its name from the member or item. Closed generic roots and wrapped generic items need explicit XML names. To bound expanding generic declarations the generator checks up to 128 type levels and 512 type nodes per nested model expression.
+- One-dimensional arrays and List<T> use a wrapper by default. XmlArray and XmlArrayItem configure the wrapper and item separately. XmlElement produces repeated siblings. Children inherit the enclosing element's namespace unless XmlRoot, XmlType, XmlArray, XmlArrayItem or a named alternative sets a binding. Match namespace URIs independently of prefixes.
+- Missing members retain their initializers. An empty wrapper creates an empty collection. Omit null references unless the position allows an explicit xsi:nil. Reject null items at non-nillable positions to preserve indices. Repeated references are serialized by value. An active reference cycle fails.
+- Generated classes derive from `FastXml.Generation.FastXmlObjectSerializer<T>`. Its protected hooks supply namespace, text and repetition rules, read nested objects and validate container boundaries. Generated code constructs models directly and assigns typed values. Reads use a local list for each present sequence and materialize an array once at completion. Flat items can be interleaved with other members.
+- Each write uses 4096 bytes of stack scratch storage. A graph with an edge to the current or an earlier mapping also allocates a reference-identity set for the active path. Both directions allow 128 nested elements including wrappers and up to 1,000,000 items per collection.
+- Reads use XmlReader with DTDs prohibited, external resolution disabled and a 64 Mi character document limit. Allow 256 non-namespace attributes per object and 4 Mi characters per scalar. Text accumulation checks the limit across chunks and clears rented buffers. The initial rental requests 128 characters. Boolean, integer and decimal elements parse directly from a span for short values. Longer values can require a StringBuilder and a final string. Base64 and date conversions use intermediate strings. XmlReader materializes attribute values before their length check. Unknown members and duplicate singletons fail.
+- General namespace overrides, explicit order, flags enums, multidimensional arrays and direct collections of collections remain outside this profile. The [mapping contract](mapping-contract.md) describes the target behavior.
+
+The [contract tests](../tests/FastXml.Tests/Serialization/SerializerContractTests.cs) cover forwarding, registration, failures and concurrent reuse. A [fixed test double](../tests/Fixtures/DispatchProbeSerializer.cs) exercises both endpoints without implementing a general XML mapper.
+
 Use metadata from `System.Xml.Serialization`. Product code and generated code must never delegate to `System.Xml.Serialization.XmlSerializer`. That implementation is allowed as a test oracle and benchmark baseline. Share a documented mapping contract between build-time symbols and runtime reflection. Decide how mappings are shared before introducing a shared assembly.
 
-Track support per attribute and direction. Start with XmlRoot, XmlType, XmlElement, XmlAttribute and XmlIgnore. Plan coverage for XmlArray, XmlArrayItem, XmlText, XmlEnum, XmlInclude, namespaces, nullability, ordering and derived types. Unsupported or conflicting contracts need actionable diagnostics and tests. Never silently discard data.
+The [mapping and input contract](mapping-contract.md) specifies member discovery, attribute support in both directions, conversions, presence, inheritance, input limits and diagnostics. Both generators must satisfy the same [mapping examples](../tests/FastXml.Tests/Mapping). Their mapping representations can stay internal to each generator.
 
 - **Build time** — Select types explicitly using assembly or type markers. Generate deterministic serializers, deserializers and registration in the consumer assembly. Diagnose duplicates and inaccessible or invalid members. Resolve registered T through a central typed API. Unknown T fails clearly. No runtime emission, scanning assemblies or reflection fallback on the static path. Verify a trimmed Native AOT consumer from a clean publish.
 - **Runtime generation** — Given T, inspect the mapping once, generate optimized read and write code, and emit the implementation. Keep reflection and code generation off the steady-state path. Explicitly mark APIs that require dynamic code or unreferenced members. Decide on emission technology after a focused prototype is authorized.
-- **Dynamic dispatch** — Both `Serialize<T>(Stream stream, T value)` and `Deserialize<T>(Stream stream)` resolve the static registration first. Create an instance from it when available. Otherwise reuse an existing generated implementation or generate and atomically publish one per type. Concurrent first use must perform generation once. Keep stream and request state isolated. Specify failure caching, retry, recursion and collectible assembly lifetime before implementation. Define registration freeze or late-registration precedence.
-- **Read path** — Select a safe streaming reader independently of the writer. Specify namespace resolution, missing and unknown members, encoding, nulls, error locations, resource limits and stream ownership. Apply [security requirements](../SECURITY.md). Include short reads and non-seekable streams.
+- **Dynamic dispatch** — Reuse registered instances. On a miss, the future cache must reuse a generated implementation or generate and atomically publish one per type. Concurrent first use must perform generation once. Keep stream and request state isolated. Specify failure caching, retry, recursion and collectible assembly lifetime before implementation.
+- **Read path** — Select a streaming reader independently of the writer. Enforce the [input and failure policy](mapping-contract.md#input-and-failure-policy) and [security requirements](../SECURITY.md), including short reads and non-seekable streams.
 
 Record each cross-cutting decision with its context, alternatives, consequences and a verification case before freezing a public API.

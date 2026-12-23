@@ -1,6 +1,20 @@
 # Test and performance plan
 
-This document defines acceptance cases. The writer contract tests run against FastXmlWriter during verification. The Native AOT consumer remains empty.
+This document defines acceptance cases. Verification runs the writer tests against FastXmlWriter, the [serializer API tests](../tests/FastXml.Tests/Serialization) against the registered dispatch paths and the [mapping examples](../tests/FastXml.Tests/Mapping) against the .NET reference serializer.
+
+## Mapping examples
+
+The [contract](mapping-contract.md) distinguishes reference behavior from FastXML acceptance criteria. Run the reference suite with `dotnet test tests/FastXml.Tests -c Release --filter FullyQualifiedName~Mapping`.
+
+| Test group | Focus |
+| --- | --- |
+| MemberMappingTests | Discovery, root and type names, roles, namespaces and order |
+| ScalarMappingTests | Closed scalar types, culture, boundaries and lexical forms |
+| PresenceMappingTests | Missing, empty, zero, nil and initialized values |
+| CollectionMappingTests | Flat and wrapped sequences, nested generics and a namespaced order |
+| InheritanceMappingTests | Base members, overrides, abstract roots, named choices and heterogeneous arrays |
+| InvalidMappingTests | One invalid declaration per model, finite recursion and instance cycles |
+| InputMappingTests | Conversion failures, invalid documents, unknown content and duplicate singletons |
 
 ## Correctness matrix
 
@@ -23,9 +37,33 @@ Use fixed seeds and bounded timeouts. Never use live external entities, customer
 
 ## Native AOT gate
 
-Add tests/FastXml.AotSmoke/Program.cs with the first static or compiler-generator work. Register a representative model, round-trip it, check unknown-type failure and exit nonzero on any discrepancy. Add the build-time analyzer reference and refresh the smoke project's lock for the Linux publish RID and AOT toolchain. Verify both the solution restore and the locked publish from a clean checkout. Use a separate publish lock if runtime-specific dependencies require it. Run `pwsh ./eng/aot.ps1` on a host with the native toolchain. CI uses Linux. Do not count an analyzer-only build as an AOT result.
+Run `pwsh ./eng/aot.ps1` with a native toolchain. The [smoke consumer](../tests/FastXml.AotSmoke/Program.cs) relies on generated registration of [Book](../tests/Fixtures/Book.cs), checks exact bytes and deserialized fields for two documents and rejects an unknown type. It also round-trips a [shelf](../tests/Fixtures/BookShelf.cs) with a featured book, two list entries and a flat array. The [catalog](../tests/FastXml.AotSmoke/Catalog.cs) checks an abstract publication, two different named collection alternatives, an enum token, a nullable number and a Base64 payload in the same native process. The script requires a native process. Its FastXml runtime dependencies are FastXml.Static and FastXml.Writer. The source generator is an analyzer reference.
+
+The normal solution restore uses `packages.lock.json`. The executable scopes native publishing to `FastXmlSmokeRid` and uses separate `packages.aot.<rid>.lock.json` files for win-x64 and linux-x64. For an intentional toolchain update, review the native pack version in Directory.Packages.props, run `dotnet restore tests/FastXml.AotSmoke -p:FastXmlSmokeRid=<rid> --configfile NuGet.Config` for each RID and inspect both lock diffs. CI runs the Linux executable.
 
 ## Measurements
+
+### Generated serializer
+
+The [book](../benchmarks/FastXml.Benchmarks/BookSerializerBenchmarks.cs) and [shelf](../benchmarks/FastXml.Benchmarks/BookShelfSerializerBenchmarks.cs) benchmarks compare compact UTF-8 output and reads with a warmed framework serializer. The shelf contains eight list entries, one shared featured book and three section numbers. Setup checks exact bytes and cross-reads every writer's output. Both FastXml facades resolve the same generated instance. The dynamic case measures a registered hit. The framework reader and generated reader both prohibit DTDs. FastXml additionally enforces strict member matching and scalar limits.
+
+For each smoke model the console benchmark times 100,000 generated write/read pairs after 10,000 warmups with changing IDs, a preallocated destination and a checksum. The allocation counter covers both directions and the returned model. Treat a single console run as a smoke measurement. Use matched deployment settings and multiple runs for JIT versus native comparisons.
+
+```sh
+dotnet run -c Release --project benchmarks/FastXml.Benchmarks -- --filter '*Book*SerializerBenchmarks*' --job Short
+dotnet run -c Release --project tests/FastXml.AotSmoke -- --benchmark
+pwsh ./eng/aot.ps1 -Benchmark
+```
+
+### Serializer dispatch probe
+
+The [dispatch benchmarks](../benchmarks/FastXml.Benchmarks/SerializerDispatchBenchmarks.cs) isolate call overhead by comparing a direct test-double call with both registered facades. Setup validates the same eight bytes and cross-reads every output.
+
+```sh
+dotnet run -c Release --project benchmarks/FastXml.Benchmarks -- --filter '*SerializerDispatchBenchmarks*' --job Short
+```
+
+### Writer measurements
 
 The [writer benchmark report](writer-benchmarks.md) compares all 42 cases with `System.Xml.XmlWriter` and includes the environment, measurement limits and reproduction commands. The [CSV results](writer-benchmarks.csv) include timing variability, throughput and GC counts.
 

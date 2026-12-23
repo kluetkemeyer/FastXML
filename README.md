@@ -2,7 +2,22 @@
 
 FastXML provides a UTF-8 XML writer for .NET. The planned serializer design separates a Native AOT path with build-time registration from an optional runtime generator.
 
-**Project status** — [FastXmlWriter](src/FastXml.Writer/FastXmlWriter.cs) accepts strings and UTF-8 spans, escapes XML content and offers optional structural validation through [SafeWrite](src/FastXml.Writer/FastXmlWriterOptions.cs). See the [contract tests](tests/FastXml.Tests/Writer) and [benchmarks](benchmarks/FastXml.Benchmarks/WriterBenchmarks.cs). Serializers and package publication are still planned.
+**Project status** — [FastXmlWriter](src/FastXml.Writer/FastXmlWriter.cs) accepts strings and UTF-8 spans, escapes XML content and offers optional structural validation through [SafeWrite](src/FastXml.Writer/FastXmlWriterOptions.cs). The [static generator](docs/design.md#serialization) supports scalar members, nested classes, arrays, lists and explicitly declared subtypes. Runtime generation and package publication are planned.
+
+## Static serialization
+
+Reference FastXml.Static and add FastXml.SourceGenerator as an analyzer as shown in the [Native AOT project](tests/FastXml.AotSmoke/FastXml.AotSmoke.csproj). Mark each supported root once in the consuming assembly. The [Book fixture](tests/Fixtures/Book.cs) uses a named root, an attribute, elements and an ignored property. The [BookShelf fixture](tests/Fixtures/BookShelf.cs) adds a nested book, a wrapped list and repeated section numbers. Only document roots need a marker. The [native catalog](tests/FastXml.AotSmoke/Catalog.cs) demonstrates an abstract root with XmlInclude and a mixed collection with XmlArrayItem.
+
+```csharp
+using FastXml;
+
+[assembly: FastXmlSerializable(typeof(Book))]
+
+using var stream = new MemoryStream();
+FastStaticXmlSerializer.Serialize(stream, new Book { Id = 42, Title = "A & B" });
+stream.Position = 0;
+Book copy = FastStaticXmlSerializer.Deserialize<Book>(stream);
+```
 
 ## Choosing a writer
 
