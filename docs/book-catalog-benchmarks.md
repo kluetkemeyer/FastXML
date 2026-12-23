@@ -24,38 +24,44 @@ Compare writers within one layout. Indented documents contain about 14% fewer bo
 
 ## Results
 
-Both System.Xml paths had lower mean times than FastXml in all four layouts. For the indented catalog with an XML declaration, the framework writer took 75.19 ms with typed IDs and 74.81 ms with buffered IDs. The timing difference between those two paths is small relative to measurement uncertainty. Reusing the ID buffer reduced managed allocations from 9,692,304 B to 7,384 B.
+For compact output without a declaration, the optimized UTF-8 path took **60.09 ms** with name validation and **44.53 ms** with trusted names. The [previous writer](writer-comparison.md#generated-50-mb-book-catalog) took 99.86 ms. The two framework paths took 71.85 ms with typed IDs and 69.07 ms with buffered IDs. With string input the checked FastXml path took 75.01 ms. Small differences between paths can be within measurement uncertainty.
 
-For that same document, FastXml with UTF-8 literals took 97.43 ms with 0 B allocated. Enabling SafeWrite brought the mean to 105.46 ms and added 472 B. The destination itself still holds 50 MB.
-
-Mean time in milliseconds per complete catalog. The [full CSV](book-catalog-benchmarks.csv) includes output size, book count, timing variability, throughput, managed allocations and collection counts for all 24 cases.
+The table reports mean milliseconds per complete catalog. `Trusted` means `ValidateNames = false` for prevalidated element and attribute names. `Safe` enables structural checks independently. The [full CSV](book-catalog-benchmarks.csv) includes output size, book count, timing variability, throughput, managed allocations and collection counts for all 40 cases.
 
 | Writer | Compact, no declaration | Compact, declaration | Indented, no declaration | Indented, declaration |
 | --- | ---: | ---: | ---: | ---: |
-| `DotNet` | 73.69 | 71.56 | 75.39 | 75.19 |
-| `DotNetBufferedIds` | 69.35 | 69.10 | 73.54 | 74.81 |
-| `FastStrings` | 102.69 | 106.66 | 95.78 | 99.87 |
-| `FastUtf8` | 101.31 | 98.23 | 98.95 | 97.43 |
-| `SafeStrings` | 128.31 | 136.36 | 114.74 | 121.43 |
-| `SafeUtf8` | 118.93 | 119.99 | 107.85 | 105.46 |
+| `DotNet` | 71.85 | 73.06 | 86.26 | 75.23 |
+| `DotNetBufferedIds` | 69.07 | 69.71 | 79.32 | 73.43 |
+| `FastStrings` | 75.01 | 75.75 | 70.62 | 69.49 |
+| `FastStringsTrusted` | 71.25 | 69.71 | 62.53 | 62.10 |
+| `FastUtf8` | 60.09 | 65.27 | 65.56 | 60.05 |
+| `FastUtf8Trusted` | 44.53 | 48.29 | 43.32 | 45.64 |
+| `SafeStrings` | 95.24 | 102.42 | 86.84 | 87.30 |
+| `SafeStringsTrusted` | 89.56 | 94.27 | 86.37 | 81.50 |
+| `SafeUtf8` | 79.91 | 78.49 | 72.49 | 72.15 |
+| `SafeUtf8Trusted` | 59.08 | 64.74 | 55.62 | 54.05 |
 
-Managed bytes allocated per catalog, excluding the reused output stream. In this run the declaration setting had no effect on allocations.
+Managed bytes per catalog exclude the 50 MB destination. The declaration and name validation settings did not change allocations in this run.
 
 | Writer | Compact | Indented |
 | --- | ---: | ---: |
 | `DotNet` | 11,345,928 | 9,692,304 |
 | `DotNetBufferedIds` | 7,328 | 7,384 |
 | `FastStrings` | 0 | 0 |
+| `FastStringsTrusted` | 0 | 0 |
 | `FastUtf8` | 0 | 0 |
+| `FastUtf8Trusted` | 0 | 0 |
 | `SafeStrings` | 472 | 472 |
+| `SafeStringsTrusted` | 472 | 472 |
 | `SafeUtf8` | 472 | 472 |
+| `SafeUtf8Trusted` | 472 | 472 |
 
 ## What is timed
 
 - `DotNet` uses `System.Xml.XmlWriter.WriteValue(int)` inside the ID attribute. `DotNetBufferedIds` uses the same writer with invariant `int.TryFormat` into a reusable ten-character array followed by `WriteChars`. Both reuse their writer settings.
-- `FastStrings` and `SafeStrings` use strings for the fixed fields. `FastUtf8` and `SafeUtf8` use UTF-8 literals. All four pass the ID as an integer to `WriteAttribute` and supply a 4096-byte stack buffer. The two safe variants check document structure.
+- `FastStrings` and `SafeStrings` use strings for the fixed fields. `FastUtf8` and `SafeUtf8` use UTF-8 literals. All eight FastXml paths pass the ID as an integer to `WriteAttribute` and supply a 4096-byte stack buffer. The four safe variants check document structure.
 - Each operation resets a preallocated `MemoryStream`, constructs the writer, writes every element and attribute, completes the document and disposes the writer. There is no source file, prepared event list, object graph or prebuilt XML fragment in the write loop.
-- Setup checks the calculated length against the framework output. An independent `XmlReader` checks each ID, field and closing tag through the end of the document. The other five methods must match those bytes exactly. Validation, buffer allocation and file I/O are outside the timed interval.
+- Setup checks the calculated length against the framework output. An independent `XmlReader` checks each ID, field and closing tag through the end of the document. The other nine methods must match those bytes exactly. Validation, buffer allocation and file I/O are outside the timed interval.
 
 ## Reproduction
 
@@ -63,11 +69,24 @@ Run from the root of a clean checkout with the SDK in [global.json](../global.js
 
 ```sh
 dotnet restore FastXml.slnx --locked-mode --configfile NuGet.Config
-dotnet run -c Release --no-restore --project benchmarks/FastXml.Benchmarks -- --filter '*BookCatalogBenchmarks*' --job Short --iterationCount 5 --invocationCount 2 --unrollFactor 1 --memory --exporters json --artifacts artifacts/book-catalog-final
+dotnet run -c Release --no-restore --project benchmarks/FastXml.Benchmarks -- --filter '*BookCatalogBenchmarks*' --job Short --iterationCount 5 --invocationCount 2 --unrollFactor 1 --memory --exporters json --artifacts artifacts/after-book
 ```
 
-The reports are in `artifacts/book-catalog-final/results/`. Expect 24 completed cases. Each case logs its verified book count and byte length. For a correctness check alone, replace the options after the filter pattern with `--job Dry`.
+The reports are in `artifacts/after-book/results/`. Expect 40 completed cases. Each case logs its verified book count and byte length. For a correctness check alone, replace the options after the filter pattern with `--job Dry`.
 
-Measured on 2026-12-23 from commit `d0d4751` with BenchmarkDotNet 0.15.8, .NET SDK 10.0.402, .NET 10.0.13 x64 RyuJIT, concurrent workstation GC, Windows 11 and an Intel Core i9-12900K. Each case used one launch, three warmup iterations and five measurement iterations with two documents per iteration. The CSV reports BenchmarkDotNet's retained sample count, standard deviation and half-width of its 99.9% confidence interval. Relative time is the ratio of means to `DotNet` for the same settings. Throughput uses the actual output size divided by the unrounded mean time.
+Measured on 2026-12-23 from commit `4c5be7a` with BenchmarkDotNet 0.15.8, .NET SDK 10.0.402, .NET 10.0.13 x64 RyuJIT, concurrent workstation GC, Windows 11 and an Intel Core i9-12900K. Each case used one launch, three warmup iterations and five measurement iterations with two documents per iteration. The CSV reports BenchmarkDotNet's retained sample count, standard deviation and half-width of its 99.9% confidence interval. Relative time is the ratio of means to `DotNet` for the same settings. Throughput uses the actual output size divided by the unrounded mean time.
+
+## Longer iteration check
+
+BenchmarkDotNet flagged minimum iterations of 86–91 ms for `FastUtf8Trusted`, below its recommended 100 ms. The main table keeps the same two-document procedure for all methods. A separate run used `--filter '*BookCatalogBenchmarks.FastUtf8Trusted*'` and `--invocationCount 4` with the other settings unchanged.
+
+| Layout | Declaration | Mean (ms) | Error (ms) | Standard deviation (ms) | Retained iterations |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Compact | Off | 51.73 | 26.85 | 6.97 | 5 |
+| Compact | On | 49.60 | 22.41 | 5.82 | 5 |
+| Indented | Off | 46.49 | 9.28 | 1.44 | 4 |
+| Indented | On | 43.30 | 1.61 | 0.25 | 4 |
+
+The compact mean without a declaration moved from 44.53 to 51.73 ms and had a much wider confidence interval on repeat. The benefit of skipping checks depends on workload and run conditions. Avoid treating the point estimates as a fixed speedup.
 
 These short runs measure repeated, ASCII-only book data in memory. Payloads with escaping, Unicode or stream backpressure can behave differently. See the [synthetic writer cases](writer-benchmarks.md) and [offline Samplelib results](samplelib-benchmarks.md) for other input shapes.
