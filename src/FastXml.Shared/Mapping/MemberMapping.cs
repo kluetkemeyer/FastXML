@@ -7,7 +7,7 @@ internal sealed class MemberMapping
     internal MemberMapping(string name, string xmlName, bool attribute, ScalarKind scalar,
         int nestedIndex, bool nullable, bool text, string? xmlNamespace, CollectionMapping? collection,
         IReadOnlyList<ElementChoice>? choices = null, bool optionalValue = false,
-        IReadOnlyDictionary<string, string>? enumTokens = null)
+        IReadOnlyDictionary<string, string>? enumTokens = null, int? order = null, bool structValue = false)
     {
         Name = name;
         XmlName = xmlName;
@@ -21,12 +21,16 @@ internal sealed class MemberMapping
         Choices = choices ?? [];
         OptionalValue = optionalValue;
         EnumTokens = enumTokens;
+        Order = order;
+        StructValue = structValue;
     }
 
     internal IReadOnlyList<ElementChoice> Choices { get; }
+    internal int? Order { get; }
+    internal bool StructValue { get; }
     internal bool OptionalValue { get; }
     internal IReadOnlyDictionary<string, string>? EnumTokens { get; }
-    internal bool CanBeNull => OptionalValue || NestedIndex >= 0 || Choices.Count > 0 || Scalar is ScalarKind.String or ScalarKind.Binary;
+    internal bool CanBeNull => OptionalValue || (NestedIndex >= 0 && !StructValue) || Choices.Count > 0 || Scalar is ScalarKind.String or ScalarKind.Binary;
     internal bool NamedChoices => Choices.Count > 0 && Collection?.Flat != false;
     internal string Name { get; }
     internal string XmlName { get; }

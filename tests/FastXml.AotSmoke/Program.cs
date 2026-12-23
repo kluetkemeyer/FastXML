@@ -25,13 +25,27 @@ internal static class Program
         CheckMissingRegistration();
         CheckShelf(buffer);
         CheckPolymorphism(buffer);
-        Console.WriteLine("Generated book, shelf and polymorphic catalog serializers passed.");
+        CheckPosition(buffer);
+        Console.WriteLine("Generated book, shelf, catalog and ordered struct serializers passed.");
         if (args.Contains("--benchmark"))
         {
             var book = new Book { Title = "A & B", Price = 9.95m };
             Measure(buffer, book, book);
             var shelf = new BookShelf { Featured = book, Books = [book, new Book { Id = 15 }], Sections = [1, 2, 1] };
             Measure(buffer, shelf, book);
+        }
+    }
+
+    /// <summary>Checks namespace, order and value-type mutation together in the native executable.</summary>
+    private static void CheckPosition(MemoryStream buffer)
+    {
+        buffer.SetLength(0);
+        FastStaticXmlSerializer.Serialize(buffer, new Position { Shelf = 2, Row = 4, Section = 6 }, _compact);
+        buffer.Position = 0;
+        var copy = FastStaticXmlSerializer.Deserialize<Position>(buffer);
+        if (copy.Shelf != 2 || copy.Row != 4 || copy.Section != 6)
+        {
+            throw new InvalidOperationException("Incorrect ordered struct round trip.");
         }
     }
 

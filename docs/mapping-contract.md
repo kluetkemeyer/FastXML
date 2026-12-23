@@ -1,6 +1,6 @@
 # XML mapping and input contract
 
-Roadmap item 04 defines the target behavior for both FastXML generators. The [reference examples](../tests/FastXml.Tests/Mapping) exercise the .NET 10 serializer. The [scalar tests](../tests/FastXml.Tests/Serialization/GeneratedScalarTests.cs), [nested object and collection tests](../tests/FastXml.Tests/Serialization/GeneratedCollectionTests.cs) and [inheritance tests](../tests/FastXml.Tests/Serialization/GeneratedInheritanceTests.cs) cover the [generated mapping profile](design.md#generated-mapping-profile) of item 05. The examples use synthetic data.
+Roadmap item 04 defines the target behavior for both FastXML generators. The [reference examples](../tests/FastXml.Tests/Mapping) exercise the .NET 10 serializer. The [member tests](../tests/FastXml.Tests/Serialization/GeneratedMemberTests.cs), [scalar tests](../tests/FastXml.Tests/Serialization/GeneratedScalarTests.cs), [nested object and collection tests](../tests/FastXml.Tests/Serialization/GeneratedCollectionTests.cs) and [inheritance tests](../tests/FastXml.Tests/Serialization/GeneratedInheritanceTests.cs) cover the [generated mapping profile](design.md#generated-mapping-profile) of item 05. The examples use synthetic data.
 
 ## Mapping a model
 

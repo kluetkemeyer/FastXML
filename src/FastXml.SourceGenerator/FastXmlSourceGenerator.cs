@@ -37,7 +37,7 @@ public sealed class FastXmlSourceGenerator : IIncrementalGenerator
             var location = attribute.ApplicationSyntaxReference?.GetSyntax(context.CancellationToken).GetLocation();
             if (attribute.ConstructorArguments.Length != 1 || attribute.ConstructorArguments[0].Value is not INamedTypeSymbol model)
             {
-                context.ReportDiagnostic(Diagnostic.Create(InvalidModel, location, "root", "Specify a concrete class."));
+                context.ReportDiagnostic(Diagnostic.Create(InvalidModel, location, "root", "Specify a supported class or mutable struct."));
                 continue;
             }
 

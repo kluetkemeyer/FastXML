@@ -104,13 +104,17 @@ internal static class SerializerEmitter
                 """);
         }
 
-        source.AppendLine($$"""
+        if (!mapping.Struct)
+        {
+            source.AppendLine($$"""
                     if (model.GetType() != typeof({{type}}))
                     {
                         throw new global::FastXml.FastXmlSerializationException("Unexpected derived type.");
                     }
-            """);
-        if (trackPath)
+                """);
+        }
+
+        if (trackPath && !mapping.Struct)
         {
             source.AppendLine("""
                         if (!path!.Add(model))
@@ -120,12 +124,13 @@ internal static class SerializerEmitter
                 """);
         }
 
+        int position = 0;
         foreach (var member in mapping.Members.OrderByDescending(m => m.Attribute))
         {
-            WriteMember(source, member, prefix);
+            WriteMember(source, member, prefix, position++);
         }
 
-        if (trackPath)
+        if (trackPath && !mapping.Struct)
         {
             source.AppendLine("        path!.Remove(model);");
         }
@@ -163,7 +168,7 @@ internal static class SerializerEmitter
     private static void EmitLookup(StringBuilder source, TypeMapping mapping)
     {
         source.AppendLine("    /// <inheritdoc />");
-        source.AppendLine("    protected override int FindMember(string name, bool attribute) => (name, attribute) switch");
+        source.AppendLine("    protected override int FindMember(string name, string xmlNamespace, bool attribute, string inherited) => (name, attribute) switch");
         source.AppendLine("    {");
         for (int i = 0; i < mapping.Members.Count; i++)
         {
@@ -172,19 +177,21 @@ internal static class SerializerEmitter
             {
                 foreach (var choice in member.Choices)
                 {
-                    source.AppendLine($"        ({Literal(choice.Name)}, false) => {i},");
+                    string ns = choice.XmlNamespace is null ? "inherited" : Literal(choice.XmlNamespace);
+                    source.AppendLine($"        ({Literal(choice.Name)}, false) when xmlNamespace == {ns} => {i},");
                 }
             }
             else if (!member.Text)
             {
-                source.AppendLine($"        ({Literal(member.XmlName)}, {Boolean(member.Attribute)}) => {i},");
+                string ns = member.XmlNamespace is null && !member.Attribute ? "inherited" : Literal(member.XmlNamespace ?? "");
+                source.AppendLine($"        ({Literal(member.XmlName)}, {Boolean(member.Attribute)}) when xmlNamespace == {ns} => {i},");
             }
         }
 
         source.AppendLine("        _ => -1");
         source.AppendLine("    };");
         source.AppendLine("    /// <inheritdoc />");
-        source.AppendLine($"    protected override void Assign({mapping.TypeName} model, int slot, string text)");
+        source.AppendLine($"    protected override void Assign(ref {mapping.TypeName} model, int slot, string text)");
         source.AppendLine("    {");
         source.AppendLine("        switch (slot)");
         source.AppendLine("        {");
@@ -203,7 +210,7 @@ internal static class SerializerEmitter
     }
 
     /// <summary>Captures reference getters once and handles omission separately from explicit nil.</summary>
-    private static void WriteMember(StringBuilder source, MemberMapping member, string prefix)
+    private static void WriteMember(StringBuilder source, MemberMapping member, string prefix, int position)
     {
         var sequence = member.Collection;
         string value = "model.@" + member.Name;
@@ -217,7 +224,21 @@ internal static class SerializerEmitter
 
         if (sequence is null)
         {
-            WriteValue(source, member, prefix, value, member.XmlName, "depth + 1", member.XmlNamespace);
+            string name = member.XmlName;
+            if (member.Attribute && !string.IsNullOrEmpty(member.XmlNamespace))
+            {
+                // A default namespace never qualifies attributes. Reserve one prefix per member.
+                string alias = "xml";
+                if (member.XmlNamespace != "http://www.w3.org/XML/1998/namespace")
+                {
+                    alias = "a" + position;
+                    source.AppendLine($"            writer.WriteAttribute(\"xmlns:{alias}\"u8, {Literal(member.XmlNamespace)});");
+                }
+
+                name = alias + ":" + name;
+            }
+
+            WriteValue(source, member, prefix, value, name, "depth + 1", member.XmlNamespace);
         }
         else
         {

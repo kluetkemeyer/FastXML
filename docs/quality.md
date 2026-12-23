@@ -16,6 +16,8 @@ The [contract](mapping-contract.md) distinguishes reference behavior from FastXM
 | InvalidMappingTests | One invalid declaration per model, finite recursion and instance cycles |
 | InputMappingTests | Conversion failures, invalid documents, unknown content and duplicate singletons |
 
+The [generated member tests](../tests/FastXml.Tests/Serialization/GeneratedMemberTests.cs) cross-read public struct fields, nested values, namespace resets, same-name alternatives and inherited order. The [diagnostic tests](../tests/FastXml.Tests/Serialization/GeneratorDiagnosticTests.cs) compile invalid declarations and require FXM001 with a source location.
+
 ## Correctness matrix
 
 Use deterministic synthetic data and descriptive English names such as `MismatchedEndTagFailsBeforeEmission`. Group tests by component and behavior. Exercise simple, composite, boundary and negative cases independently. For failures assert the exception or diagnostic, output state and resource cleanup.
@@ -37,7 +39,7 @@ Use fixed seeds and bounded timeouts. Never use live external entities, customer
 
 ## Native AOT gate
 
-Run `pwsh ./eng/aot.ps1` with a native toolchain. The [smoke consumer](../tests/FastXml.AotSmoke/Program.cs) relies on generated registration of [Book](../tests/Fixtures/Book.cs), checks exact bytes and deserialized fields for two documents and rejects an unknown type. It also round-trips a [shelf](../tests/Fixtures/BookShelf.cs) with a featured book, two list entries and a flat array. The [catalog](../tests/FastXml.AotSmoke/Catalog.cs) checks an abstract publication, two different named collection alternatives, an enum token, a nullable number and a Base64 payload in the same native process. The script requires a native process. Its FastXml runtime dependencies are FastXml.Static and FastXml.Writer. The source generator is an analyzer reference.
+Run `pwsh ./eng/aot.ps1` with a native toolchain. The [smoke consumer](../tests/FastXml.AotSmoke/Program.cs) relies on generated registration of [Book](../tests/Fixtures/Book.cs), checks exact bytes and deserialized fields for two documents and rejects an unknown type. It also round-trips a [shelf](../tests/Fixtures/BookShelf.cs) with a featured book, two list entries and a flat array. The [catalog](../tests/FastXml.AotSmoke/Catalog.cs) checks an abstract publication, two different named collection alternatives, an enum token, a nullable number and a Base64 payload in the same native process. The [position fixture](../tests/FastXml.AotSmoke/Position.cs) checks mutable struct assignment with reversed declaration order and three qualified names. The script requires a native process. Its FastXml runtime dependencies are FastXml.Static and FastXml.Writer. The source generator is an analyzer reference.
 
 The normal solution restore uses `packages.lock.json`. The executable scopes native publishing to `FastXmlSmokeRid` and uses separate `packages.aot.<rid>.lock.json` files for win-x64 and linux-x64. For an intentional toolchain update, review the native pack version in Directory.Packages.props, run `dotnet restore tests/FastXml.AotSmoke -p:FastXmlSmokeRid=<rid> --configfile NuGet.Config` for each RID and inspect both lock diffs. CI runs the Linux executable.
 

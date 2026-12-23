@@ -36,14 +36,14 @@ internal sealed partial class SymbolMappingReader
 
     /// <summary>Builds a closed list of concrete alternatives without registering them on the base type.</summary>
     private MemberMapping? MapChoices(string name, ITypeSymbol declared, ITypeSymbol value, bool collection,
-        AttributeData[] attributes, string? memberNamespace)
+        AttributeData[] attributes, string? memberNamespace, int? order)
     {
         var wrapper = attributes.FirstOrDefault(a => a.AttributeClass!.Name == "XmlArrayAttribute");
         bool wrapped = attributes.Any(a => a.AttributeClass!.Name == "XmlArrayItemAttribute");
         string xmlName = Name(wrapper, "ElementName") ?? name;
         string? xmlNamespace = Namespace(wrapper) ?? memberNamespace;
         if ((wrapped && !collection) || !ValidNamespace(xmlNamespace) ||
-            (wrapper is not null && (!wrapped || !IsSupported(wrapper, "XmlArrayAttribute", "ElementName", "Namespace", "IsNullable"))))
+            (wrapper is not null && (!wrapped || !IsSupported(wrapper, "XmlArrayAttribute", "ElementName", "Namespace", "IsNullable", "Order"))))
         {
             return null;
         }
@@ -58,7 +58,7 @@ internal sealed partial class SymbolMappingReader
             }
 
             if (attribute.AttributeClass!.Name != role || attribute.NamedArguments.Any(p =>
-                p.Key is not ("ElementName" or "Type" or "Namespace" or "IsNullable")) ||
+                p.Key is not ("ElementName" or "Type" or "Namespace" or "IsNullable") && (wrapped || p.Key != "Order")) ||
                 ChoiceType(attribute) is not { } target || !ConcreteChoice(target, value))
             {
                 return null;
@@ -69,7 +69,7 @@ internal sealed partial class SymbolMappingReader
                 (wrapped || attributes.Length > 1 ? DefaultItemName(target, ScalarKind.Empty) : name);
             string? ns = Namespace(attribute) ?? (wrapped ? null : memberNamespace);
             if (!MappingValidator.IsValidName(element) || !ValidNamespace(ns) ||
-                choices.Any(c => c.Name == element || c.TypeName == typeName))
+                choices.Any(c => c.TypeName == typeName))
             {
                 return null;
             }
@@ -83,7 +83,7 @@ internal sealed partial class SymbolMappingReader
             choices[0].Name, choices[0].XmlNamespace, choices.Count == 1 && choices[0].Nullable) : null;
         bool nullable = wrapped ? Nullable(wrapper, false) : !collection && choices.Count == 1 && choices[0].Nullable;
         return new MemberMapping(name, wrapped ? xmlName : choices[0].Name, false, ScalarKind.Empty,
-            -1, nullable, false, wrapped ? xmlNamespace : choices[0].XmlNamespace, sequence, choices);
+            -1, nullable, false, wrapped ? xmlNamespace : choices[0].XmlNamespace, sequence, choices, order: order);
     }
 
     /// <summary>Accepts a Type from the constructor or the named argument.</summary>

@@ -1,3 +1,4 @@
+using System.Xml;
 using FastXml.Mapping;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -28,10 +29,18 @@ internal sealed partial class SymbolMappingReader
             mappings.Add(mapping);
         }
 
+        if (MappingValidator.FindConflict(mappings) is { } conflict)
+        {
+            var model = reader._models[conflict.Index];
+            Report(context, model.GetMembers(conflict.Member).FirstOrDefault() ?? model, marker,
+                "Use unique valid XML names within each namespace and keep text separate from child elements.");
+            return null;
+        }
+
         return mappings;
     }
 
-    /// <summary>Queues a closed class once per root, including self-references.</summary>
+    /// <summary>Queues a closed model once per root, including self-references.</summary>
     private int Index(INamedTypeSymbol model)
     {
         if (!_indices.TryGetValue(model, out int index))
@@ -44,15 +53,16 @@ internal sealed partial class SymbolMappingReader
         return index;
     }
 
-    /// <summary>Reads one public class, reporting the first unsupported declaration at its source.</summary>
+    /// <summary>Reads one public model, reporting the first unsupported declaration at its source.</summary>
     private TypeMapping? ReadType(INamedTypeSymbol model, SourceProductionContext context, Location? marker)
     {
-        if (model.TypeKind != TypeKind.Class || model.IsStatic || model.IsUnboundGenericType || model.SpecialType != SpecialType.None ||
+        if (model.TypeKind is not (TypeKind.Class or TypeKind.Struct) || model.IsReadOnly || model.IsRefLikeType || model.IsStatic || model.IsUnboundGenericType || model.SpecialType != SpecialType.None ||
+            Scalar(model) != ScalarKind.Empty || model.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T ||
             (!model.IsAbstract && !model.InstanceConstructors.Any(c => c.DeclaredAccessibility == Accessibility.Public && c.Parameters.Length == 0)) ||
             !IsAccessible(model) || model.AllInterfaces.Any(i => i.ToDisplayString() is
                 "System.Collections.IEnumerable" or "System.Xml.Serialization.IXmlSerializable"))
         {
-            Report(context, model, marker, "Use a public model class with a public parameterless constructor or an abstract base with included types.");
+            Report(context, model, marker, "Use a public mutable struct, a class with a public parameterless constructor or an abstract base with included types.");
             return null;
         }
 
@@ -86,9 +96,9 @@ internal sealed partial class SymbolMappingReader
         }
 
         var members = new List<MemberMapping>();
-        var validator = new MappingValidator();
+        var orders = new HashSet<int>();
         var hierarchy = new Stack<INamedTypeSymbol>();
-        for (var level = model; level is not null && level.SpecialType != SpecialType.System_Object; level = level.BaseType)
+        for (var level = model; level is not null && level.SpecialType is not (SpecialType.System_Object or SpecialType.System_ValueType); level = level.BaseType)
         {
             hierarchy.Push(level);
         }
@@ -103,19 +113,43 @@ internal sealed partial class SymbolMappingReader
             }
 
             string? memberNamespace = Namespace(metadata.FirstOrDefault(a => a.AttributeClass!.Name == "XmlTypeAttribute")) ?? typeNamespace;
+            int first = members.Count;
             foreach (var symbol in level.GetMembers().OrderBy(s => s is IFieldSymbol ? 0 : 1))
             {
-                if (!TryAdd(symbol, memberNamespace, members, validator, out var error))
+                if (!TryAdd(symbol, memberNamespace, members, out var error))
                 {
                     Report(context, symbol, marker, error);
                     return null;
                 }
             }
+
+            // Sort each declaring level separately so base members always come first.
+            if (members.Skip(first).Any(m => m.Order.HasValue))
+            {
+                var sorted = members.Skip(first).OrderBy(m => m.Order).ToArray();
+                for (int i = 0; i < sorted.Length; i++)
+                {
+                    members[first + i] = sorted[i];
+                }
+            }
         }
 
-        bool nullable = root?.NamedArguments.FirstOrDefault(p => p.Key == "IsNullable").Value.Value is not false;
+        if (members.Any(m => m.Order.HasValue) && members.Where(m => !m.Attribute && !m.Text)
+            .Any(m => m.Order is not int order || order < 0 || !orders.Add(order)))
+        {
+            Report(context, model, marker, "Give every element and array in the hierarchy a unique nonnegative Order.");
+            return null;
+        }
+
+        bool nullable = Nullable(root, !model.IsValueType);
+        if (model.IsValueType && nullable)
+        {
+            Report(context, model, marker, "A struct root cannot be nillable.");
+            return null;
+        }
+
         return new TypeMapping(model.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), name, rootNamespace, nullable, members,
-            model.IsAbstract, xmlType, typeNamespace, included);
+            model.IsAbstract, xmlType, typeNamespace, included, model.IsValueType);
     }
 
     /// <summary>Checks every containing type because the serializer is emitted beside the consumer's types.</summary>
@@ -141,7 +175,7 @@ internal sealed partial class SymbolMappingReader
     }
 
     /// <summary>Resolves each member once. A plain override reuses the inherited slot.</summary>
-    private bool TryAdd(ISymbol symbol, string? memberNamespace, List<MemberMapping> members, MappingValidator validator, out string error)
+    private bool TryAdd(ISymbol symbol, string? memberNamespace, List<MemberMapping> members, out string error)
     {
         error = "Use public writable fields or properties and remove unsupported XML metadata.";
         if (symbol is not (IPropertySymbol or IFieldSymbol) || symbol.IsImplicitlyDeclared)
@@ -195,9 +229,9 @@ internal sealed partial class SymbolMappingReader
             return false;
         }
 
-        if (!SyntaxFacts.IsValidIdentifier(symbol.Name) || !validator.TryAdd(member))
+        if (!SyntaxFacts.IsValidIdentifier(symbol.Name))
         {
-            error = "Use unique valid XML names and keep text separate from child elements.";
+            error = "Use a valid C# member name.";
             return false;
         }
 
@@ -209,13 +243,21 @@ internal sealed partial class SymbolMappingReader
     private MemberMapping? MapValue(string name, ITypeSymbol declared, AttributeData[] attributes, string? memberNamespace, out string error)
     {
         error = "Use an element, scalar attribute, text value, one-dimensional array or List<T>.";
+        var roles = attributes.Where(a => a.AttributeClass!.Name is "XmlArrayAttribute" or "XmlElementAttribute").ToArray();
+        int? order = Order(roles.FirstOrDefault());
+        if (roles.Any(a => Order(a) != order))
+        {
+            error = "Use the same Order on all element choices.";
+            return null;
+        }
+
         var item = ItemType(declared);
         bool collection = item is not null;
         var value = item ?? declared;
         if (attributes.Any(a => a.AttributeClass!.Name is "XmlElementAttribute" or "XmlArrayItemAttribute" && ChoiceType(a) is not null))
         {
             error = "Use unique element names and distinct concrete types assignable to this member.";
-            return MapChoices(name, declared, value, collection, attributes, memberNamespace);
+            return MapChoices(name, declared, value, collection, attributes, memberNamespace, order);
         }
 
         var underlying = Underlying(value);
@@ -232,7 +274,7 @@ internal sealed partial class SymbolMappingReader
         if (scalar == ScalarKind.Empty)
         {
             int remaining = 512;
-            if (value is not INamedTypeSymbol { TypeKind: TypeKind.Class, SpecialType: SpecialType.None } model ||
+            if ((underlying ?? value) is not INamedTypeSymbol { TypeKind: TypeKind.Class or TypeKind.Struct, SpecialType: SpecialType.None } model ||
                 ItemType(model) is not null || !FiniteGeneric(model, 0, ref remaining))
             {
                 return null;
@@ -252,6 +294,13 @@ internal sealed partial class SymbolMappingReader
         bool text = role?.AttributeClass?.Name == "XmlTextAttribute";
         bool flat = collection && role?.AttributeClass?.Name == "XmlElementAttribute";
         string xmlName = Name(role, attribute ? "AttributeName" : "ElementName") ?? name;
+        string? ns = Namespace(role) ?? (attribute ? null : memberNamespace);
+        if (!ValidNamespace(ns) && !(attribute && ns == "http://www.w3.org/XML/1998/namespace"))
+        {
+            error = "Use a valid XML namespace binding.";
+            return null;
+        }
+
         bool nullable = Nullable(role, !collection && optional);
         CollectionMapping? sequence = null;
         if (collection)
@@ -271,15 +320,15 @@ internal sealed partial class SymbolMappingReader
             }
         }
         else if (itemRole is not null || (role is not null &&
-            !IsSupported(role, "XmlElementAttribute", "ElementName", "IsNullable") &&
-            !(nested < 0 && (IsSupported(role, "XmlAttributeAttribute", "AttributeName") || IsSupported(role, "XmlTextAttribute")))) ||
+            !IsSupported(role, "XmlElementAttribute", "ElementName", "IsNullable", "Namespace", "Order") &&
+            !(nested < 0 && (IsSupported(role, "XmlAttributeAttribute", "AttributeName", "Namespace") || IsSupported(role, "XmlTextAttribute")))) ||
             (value.IsValueType && nullable != optional) || (optional && (attribute || text)))
         {
             return null;
         }
 
-        return new MemberMapping(name, xmlName, attribute, scalar, nested, nullable, text, attribute ? null : Namespace(role) ?? memberNamespace,
-            sequence, optionalValue: optional, enumTokens: tokens);
+        return new MemberMapping(name, xmlName, attribute, scalar, nested, nullable, text, ns,
+            sequence, optionalValue: optional, enumTokens: tokens, order: order, structValue: value.IsValueType && nested >= 0);
     }
 
     /// <summary>Limits expanding generic definitions such as recursive models that add a type argument level per edge.</summary>
@@ -327,14 +376,14 @@ internal sealed partial class SymbolMappingReader
     {
         if (flat)
         {
-            if (itemRole is not null || !IsSupported(role!, "XmlElementAttribute", "ElementName", "IsNullable"))
+            if (itemRole is not null || !IsSupported(role!, "XmlElementAttribute", "ElementName", "IsNullable", "Namespace", "Order"))
             {
                 return null;
             }
 
             itemRole = role;
         }
-        else if ((role is not null && !IsSupported(role, "XmlArrayAttribute", "ElementName", "IsNullable", "Namespace")) ||
+        else if ((role is not null && !IsSupported(role, "XmlArrayAttribute", "ElementName", "IsNullable", "Namespace", "Order")) ||
             (itemRole is not null && !IsSupported(itemRole, "XmlArrayItemAttribute", "ElementName", "IsNullable", "Namespace")))
         {
             return null;
@@ -372,6 +421,10 @@ internal sealed partial class SymbolMappingReader
         _ => item.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat).TrimEnd('?')
     };
 
+    /// <summary>Distinguishes an omitted position from an explicitly specified negative position.</summary>
+    private static int? Order(AttributeData? attribute) =>
+        attribute?.NamedArguments.FirstOrDefault(p => p.Key == "Order").Value.Value as int?;
+
     /// <summary>Returns the explicit nil policy or the role's default.</summary>
     private static bool Nullable(AttributeData? attribute, bool fallback) =>
         attribute?.NamedArguments.FirstOrDefault(p => p.Key == "IsNullable").Value.Value as bool? ?? fallback;
@@ -380,9 +433,23 @@ internal sealed partial class SymbolMappingReader
     private static string? Namespace(AttributeData? attribute) =>
         attribute?.NamedArguments.FirstOrDefault(p => p.Key == "Namespace").Value.Value as string;
 
-    /// <summary>Excludes reserved default namespace bindings.</summary>
-    private static bool ValidNamespace(string? value) =>
-        value is not ("http://www.w3.org/2000/xmlns/" or "http://www.w3.org/XML/1998/namespace");
+    /// <summary>Rejects illegal XML characters and reserved default namespace bindings before source emission.</summary>
+    private static bool ValidNamespace(string? value)
+    {
+        if (value is null)
+        {
+            return true;
+        }
+
+        try
+        {
+            return XmlConvert.VerifyXmlChars(value) is not ("http://www.w3.org/2000/xmlns/" or "http://www.w3.org/XML/1998/namespace");
+        }
+        catch (XmlException)
+        {
+            return false;
+        }
+    }
 
     /// <summary>Selects only scalars with matching XML conversions in both directions.</summary>
     private static ScalarKind Scalar(ITypeSymbol type) => type.SpecialType switch

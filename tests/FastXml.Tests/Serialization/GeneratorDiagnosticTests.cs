@@ -45,7 +45,17 @@ public sealed class GeneratorDiagnosticTests
     [InlineData("[XmlAttribute(\"xmlns\")] public string Text { get; set; }")]
     [InlineData("[XmlElement(\"bad\\\"name\")] public int Value { get; set; }")]
     [InlineData("[XmlElement(\"x\")] public int One { get; set; } [XmlElement(\"x\")] public int Two { get; set; }")]
-    [InlineData("[XmlElement(Namespace = \"urn:other\")] public int Value { get; set; }")]
+    [InlineData("[XmlElement(Order = 0)] public int First; public int Second;")]
+    [InlineData("[XmlElement(Order = 1)] public int First; [XmlArray(Order = 1)] public int[] Second;")]
+    [InlineData("[XmlElement(Order = -1)] public int First;")]
+    [InlineData("public class A {} public class B : A {} [XmlElement(\"x\", typeof(A), Order = 1), XmlElement(\"y\", typeof(B), Order = 2)] public A Item;")]
+    [InlineData("[XmlElement(\"x\", Namespace = \"urn:n\")] public int First; [XmlElement(\"x\", Namespace = \"urn:n\")] public int Second;")]
+    [InlineData("[XmlAttribute(\"x\", Namespace = \"urn:n\")] public int First; [XmlAttribute(\"x\", Namespace = \"urn:n\")] public int Second;")]
+    [InlineData("[XmlElement(Namespace = \"http://www.w3.org/2000/xmlns/\")] public int First;")]
+    [InlineData("public class Child { public int Value; [XmlElement(\"Value\", Namespace = \"urn:n\")] public int Other; } [XmlElement(Namespace = \"urn:n\")] public Child Nested;")]
+    [InlineData("[XmlAttribute(\"nil\", Namespace = \"http://www.w3.org/2001/XMLSchema-instance\")] public bool Nil;")]
+    [InlineData("[XmlElement(Namespace = \"bad\\u0001uri\")] public int Invalid;")]
+    [InlineData("public readonly struct Fixed {} public Fixed First;")]
     public void InvalidModelsReportDiagnostic(string body)
     {
         var result = Generate(body);

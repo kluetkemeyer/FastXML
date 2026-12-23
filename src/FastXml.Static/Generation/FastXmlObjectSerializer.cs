@@ -8,7 +8,7 @@ namespace FastXml.Generation;
 
 /// <summary>Provides document handling for generated serializers of explicitly selected models.</summary>
 /// <typeparam name="T">Concrete declared model type.</typeparam>
-public abstract class FastXmlObjectSerializer<T> : IFastXmlSerializer<T> where T : class
+public abstract class FastXmlObjectSerializer<T> : IFastXmlSerializer<T>
 {
     private const string _namespaceDeclaration = "http://www.w3.org/2000/xmlns/";
     private const string _schemaInstance = "http://www.w3.org/2001/XMLSchema-instance";
@@ -37,7 +37,7 @@ public abstract class FastXmlObjectSerializer<T> : IFastXmlSerializer<T> where T
     /// <inheritdoc />
     public void Serialize(Stream stream, T value, FastXmlSerializerOptions options)
     {
-        if (value is null ? !_nullable : !Accepts(value.GetType()))
+        if (value is null ? !_nullable : !typeof(T).IsValueType && !Accepts(value.GetType()))
         {
             throw new FastXmlSerializationException($"Invalid root value for '{_root}'.");
         }
@@ -97,12 +97,6 @@ public abstract class FastXmlObjectSerializer<T> : IFastXmlSerializer<T> where T
     /// <summary>Gets the slot for text content, or minus one for ordinary element content.</summary>
     protected virtual int TextSlot => -1;
 
-    /// <summary>Gets the expected namespace of a child, including explicit collection wrapper bindings.</summary>
-    protected virtual string ElementNamespace(int slot, string inherited) => inherited;
-
-    /// <summary>Allows a named alternative to override its slot's namespace.</summary>
-    protected virtual string ElementNamespace(int slot, string name, string inherited) => ElementNamespace(slot, inherited);
-
     /// <summary>Indicates whether this member accepts repeated siblings.</summary>
     protected virtual bool IsRepeated(int slot) => false;
 
@@ -131,11 +125,11 @@ public abstract class FastXmlObjectSerializer<T> : IFastXmlSerializer<T> where T
     /// <summary>Writes attributes first, followed by child elements or a scalar text value.</summary>
     protected abstract void WriteMembers(ref FastXmlWriter writer, T model);
 
-    /// <summary>Returns a slot index for a local name and node kind, or minus one for unknown content.</summary>
-    protected abstract int FindMember(string name, bool attribute);
+    /// <summary>Returns a slot index for an expanded name and node kind, or minus one for unknown content.</summary>
+    protected abstract int FindMember(string name, string xmlNamespace, bool attribute, string inherited);
 
     /// <summary>Converts one lexical value and assigns it to the selected member.</summary>
-    protected abstract void Assign(T model, int slot, string text);
+    protected abstract void Assign(ref T model, int slot, string text);
 
     /// <summary>Consumes exactly one root and checks the remainder through EOF.</summary>
     private T ReadDocument(XmlReader reader)
@@ -170,7 +164,7 @@ public abstract class FastXmlObjectSerializer<T> : IFastXmlSerializer<T> where T
         CheckDepth(reader.Depth);
         if (ReadNil(reader, nullable))
         {
-            return null!;
+            return default!;
         }
 
         if (reader.HasAttributes && reader.GetAttribute("type", _schemaInstance) is string qname)
@@ -227,13 +221,13 @@ public abstract class FastXmlObjectSerializer<T> : IFastXmlSerializer<T> where T
             }
 
             int slot = Resolve(reader, seen, "");
-            Assign(model, slot, reader.Value);
+            Assign(ref model, slot, reader.Value);
         }
 
         reader.MoveToElement();
         if (TextSlot >= 0)
         {
-            Assign(model, TextSlot, ReadScalar(reader, hasAttributes: true));
+            Assign(ref model, TextSlot, ReadScalar(reader, hasAttributes: true));
             return model;
         }
 
@@ -241,7 +235,7 @@ public abstract class FastXmlObjectSerializer<T> : IFastXmlSerializer<T> where T
         reader.ReadStartElement();
         if (!empty)
         {
-            ReadElements(reader, model, seen, inherited);
+            ReadElements(reader, ref model, seen, inherited);
             reader.ReadEndElement();
         }
 
@@ -249,12 +243,12 @@ public abstract class FastXmlObjectSerializer<T> : IFastXmlSerializer<T> where T
     }
 
     /// <summary>Processes the children of one model. Generated overrides keep sequence builders local to this call.</summary>
-    protected virtual void ReadElements(XmlReader reader, T model, Span<bool> seen, string inherited)
+    protected virtual void ReadElements(XmlReader reader, ref T model, Span<bool> seen, string inherited)
     {
         while (reader.MoveToContent() == XmlNodeType.Element)
         {
             int slot = Resolve(reader, seen, inherited);
-            Assign(model, slot, ReadScalar(reader));
+            Assign(ref model, slot, ReadScalar(reader));
         }
     }
 
@@ -356,15 +350,14 @@ public abstract class FastXmlObjectSerializer<T> : IFastXmlSerializer<T> where T
     /// <summary>Rejects unexpected namespaces, unknown members and repeated singleton positions.</summary>
     protected int Resolve(XmlReader reader, Span<bool> seen, string inherited)
     {
-        int slot = FindMember(reader.LocalName, reader.NodeType == XmlNodeType.Attribute);
         bool attribute = reader.NodeType == XmlNodeType.Attribute;
+        int slot = FindMember(reader.LocalName, reader.NamespaceURI, attribute, inherited);
         if (!attribute)
         {
             CheckDepth(reader.Depth);
         }
 
-        if (slot < 0 || reader.NamespaceURI != (attribute ? "" : ElementNamespace(slot, reader.LocalName, inherited)) ||
-            (seen[slot] && !IsRepeated(slot)))
+        if (slot < 0 || (seen[slot] && !IsRepeated(slot)))
         {
             throw Invalid(reader, "Unknown or duplicate member");
         }

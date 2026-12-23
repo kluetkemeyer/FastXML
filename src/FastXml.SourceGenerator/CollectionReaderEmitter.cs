@@ -15,7 +15,7 @@ internal static class CollectionReaderEmitter
     /// <summary>Generates an element loop only when the scalar base implementation needs extending.</summary>
     internal static void Emit(StringBuilder source, TypeMapping model, string prefix)
     {
-        if (!model.Members.Any(m => m.Collection is not null || m.NestedIndex >= 0 || m.Nullable || DirectScalar(m) || m.Choices.Count > 0 || m.XmlNamespace is not null))
+        if (!model.Members.Any(m => m.Collection is not null || m.NestedIndex >= 0 || m.Nullable || DirectScalar(m) || m.Choices.Count > 0 || m.Order.HasValue))
         {
             return;
         }
@@ -29,42 +29,32 @@ internal static class CollectionReaderEmitter
                     .Where(p => p.Member.Collection?.Flat == true).Select(p => p.Index)) + ";");
         }
 
-        if (model.Members.Any(m => m.XmlNamespace is not null || m.NamedChoices))
-        {
-            source.AppendLine("    /// <inheritdoc />");
-            source.AppendLine("    protected override string ElementNamespace(int slot, string name, string inherited) => (slot, name) switch");
-            source.AppendLine("    {");
-            for (int i = 0; i < model.Members.Count; i++)
-            {
-                var member = model.Members[i];
-                if (member.NamedChoices)
-                {
-                    foreach (var choice in member.Choices.Where(c => c.XmlNamespace is not null))
-                    {
-                        source.AppendLine($"        ({i}, {Literal(choice.Name)}) => {Literal(choice.XmlNamespace)},");
-                    }
-                }
-                else if (member.XmlNamespace is string ns)
-                {
-                    source.AppendLine($"        ({i}, _) => {Literal(ns)},");
-                }
-            }
-
-            source.AppendLine("        _ => inherited");
-            source.AppendLine("    };");
-        }
-
+        bool ordered = model.Members.Any(m => m.Order.HasValue);
         source.AppendLine("    /// <inheritdoc />");
-        source.AppendLine($"    protected override void ReadElements(global::System.Xml.XmlReader reader, {model.TypeName} model, global::System.Span<bool> seen, string inherited)");
+        source.AppendLine($"    protected override void ReadElements(global::System.Xml.XmlReader reader, ref {model.TypeName} model, global::System.Span<bool> seen, string inherited)");
         source.AppendLine("    {");
         foreach (var member in flat)
         {
             source.AppendLine($"        global::System.Collections.Generic.List<{member.Collection!.ItemType}>? items_{member.Name} = null;");
         }
 
+        if (ordered)
+        {
+            source.AppendLine("        int lastSlot = -1;");
+        }
+
         source.AppendLine("        while (reader.MoveToContent() == global::System.Xml.XmlNodeType.Element)");
         source.AppendLine("        {");
         source.AppendLine("            int slot = Resolve(reader, seen, inherited);");
+        if (ordered)
+        {
+            source.AppendLine("            if (slot < lastSlot)");
+            source.AppendLine("            {");
+            source.AppendLine("                throw new global::FastXml.FastXmlSerializationException(\"Unexpected element order.\");");
+            source.AppendLine("            }");
+            source.AppendLine("            lastSlot = slot;");
+        }
+
         source.AppendLine("            switch (slot)");
         source.AppendLine("            {");
         for (int i = 0; i < model.Members.Count; i++)
@@ -97,7 +87,7 @@ internal static class CollectionReaderEmitter
             source.AppendLine("                }");
         }
 
-        source.AppendLine("                default: Assign(model, slot, ReadScalar(reader)); break;");
+        source.AppendLine("                default: Assign(ref model, slot, ReadScalar(reader)); break;");
         source.AppendLine("            }");
         source.AppendLine("        }");
         foreach (var member in flat)
@@ -165,6 +155,11 @@ internal static class CollectionReaderEmitter
 
         if (member.NestedIndex >= 0)
         {
+            if (member.OptionalValue)
+            {
+                return $"ReadNil(reader, true) ? null : {prefix}{member.NestedIndex}.ReadNode(reader, false)";
+            }
+
             return $"{prefix}{member.NestedIndex}.ReadNode(reader, {Boolean(nullable)})";
         }
 
