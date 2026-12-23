@@ -90,8 +90,14 @@ internal static class SamplelibBenchmarks
         byte[]? expected = null;
         foreach (var method in Enum.GetValues<Method>())
         {
-            var effective = options with { SafeWrite = method is Method.SafeStrings or Method.SafeUtf8 };
-            bool utf8 = method is Method.FastUtf8 or Method.SafeUtf8;
+            var effective = options with
+            {
+                SafeWrite = method is Method.SafeStrings or Method.SafeUtf8 or
+                    Method.SafeStringsTrusted or Method.SafeUtf8Trusted,
+                ValidateNames = method is not (Method.FastStringsTrusted or Method.FastUtf8Trusted or
+                    Method.SafeStringsTrusted or Method.SafeUtf8Trusted)
+            };
+            bool utf8 = method is Method.FastUtf8 or Method.SafeUtf8 or Method.FastUtf8Trusted or Method.SafeUtf8Trusted;
 
             // Reset the existing destination before constructing a new writer for each document.
             Action write = () =>
@@ -166,6 +172,10 @@ internal static class SamplelibBenchmarks
         FastStrings,
         FastUtf8,
         SafeStrings,
-        SafeUtf8
+        SafeUtf8,
+        FastStringsTrusted,
+        FastUtf8Trusted,
+        SafeStringsTrusted,
+        SafeUtf8Trusted
     }
 }
