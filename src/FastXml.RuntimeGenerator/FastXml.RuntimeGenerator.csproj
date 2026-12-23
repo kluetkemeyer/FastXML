@@ -3,6 +3,7 @@
     <RootNamespace>FastXml</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="FastXml.Dynamic" />
     <ProjectReference Include="../FastXml.Static/FastXml.Static.csproj" />
   </ItemGroup>
 </Project>

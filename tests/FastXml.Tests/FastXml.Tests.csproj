@@ -4,8 +4,16 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Fixtures/DispatchProbeSerializer.cs" Link="DispatchProbeSerializer.cs" />
+    <Compile Include="../Fixtures/Book.cs" Link="Book.cs" />
+    <Compile Include="../Fixtures/BookShelf.cs" Link="BookShelf.cs" />
+    <ProjectReference Include="../../src/FastXml.SourceGenerator/FastXml.SourceGenerator.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
+    <ProjectReference Include="../../src/FastXml.Dynamic/FastXml.Dynamic.csproj" />
+    <ProjectReference Include="../../src/FastXml.Static/FastXml.Static.csproj" />
     <ProjectReference Include="../../src/FastXml.Writer/FastXml.Writer.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
   </ItemGroup>
