@@ -18,9 +18,9 @@ Use the namespace `FastXml` for public entry points. Names include `FastXmlWrite
 
 ## UTF-8 writer
 
-The [writer signatures](../src/FastXml.Writer/FastXmlWriter.cs) and [tests](../tests/FastXml.Tests/Writer) specify a proposed contract. The writer is a synchronous disposable ref struct. Pass it by reference to helpers. Only its settings have working defaults. Both zero-initialized and explicitly constructed options must behave identically.
+The [writer signatures](../src/FastXml.Writer/FastXmlWriter.cs) and [tests](../tests/FastXml.Tests/Writer) define the contract. The writer is a synchronous disposable ref struct. Construct it with a writable stream and pass it by reference to helpers. Zero-initialized and explicitly constructed options behave identically.
 
-| Option | Default | Proposed contract |
+| Option | Default | Behavior |
 | --- | --- | --- |
 | SafeWrite | false | Track nesting, a single root, valid names, unique attributes and attribute placement. Reject raw markup in this mode. |
 | PrettyPrint | true | Use the supplied indentation level. Inline (-1) suppresses leading whitespace. Compact mode ignores depth. |
@@ -31,7 +31,15 @@ The [writer signatures](../src/FastXml.Writer/FastXmlWriter.cs) and [tests](../t
 
 Use XML 1.0 character rules. Reject invalid encodings, tokens and formatting settings with argument exceptions. Escape text and attributes in both modes. Keep significant whitespace intact across parsing. A pending start tag accepts attributes and becomes a short empty tag on immediate close. SafeWrite must check the supplied name before emitting even a short tag. Invalid structural operations throw InvalidOperationException. After an error, dispose the writer and discard the partial output.
 
-The caller owns the writable stream and any supplied nonempty scratch buffer. Flush forwards buffered data and flushes the stream. Complete validates the final state in safe mode and ends writing. Dispose drains remaining output without repairing open elements or closing the stream. It must tolerate repeat calls. Later writes throw ObjectDisposedException. A pool ownership strategy for accidental struct copies remains open until implementation.
+The caller owns the writable stream and any supplied nonempty scratch buffer. Flush forwards buffered data and flushes the stream. Complete validates the final state in safe mode, drains output and ends writing. Dispose drains remaining output without repairing open elements or closing the stream. It tolerates repeat calls. Later writes throw ObjectDisposedException. Failed stream writes are never retried during disposal because a prefix may already have reached the destination.
+
+Both modes check XML 1.0 names, require a pending tag for attributes and reject malformed character data. SafeWrite compares qualified names literally, including any prefix. Namespace binding and uniqueness by expanded name remain the caller's responsibility. In unchecked mode the caller controls root count and nesting, including the names supplied for closing tags. Only pass trusted markup to WriteRaw.
+
+### Storage and formatting
+
+- The caller-buffer path supports even a one-byte buffer. Larger runs can bypass it. Without a supplied buffer the writer allocates 4096 bytes of scratch storage. Writer-lifetime buffers stay outside the pool so an accidental struct copy cannot return them twice. Copies still share mutable storage and are unsupported.
+- SafeWrite adds a managed UTF-8 buffer and offsets for the open path and the pending attribute list. Closing a tag or finishing its attributes reclaims the corresponding suffix. Capacity grows with peak demand and disposal drops the writer's reference. Stack usage is independent of depth. The unchecked path retains no names.
+- Strings are encoded in bounded chunks. Generic values use invariant UTF-8 formatting, round-trip date and time formats and XML infinity spellings. Values above 128 bytes use temporary pooled storage cleared and returned within the call. A formatter that cannot fit in 16 MiB causes an argument exception. The allocation test covers warmed unchecked lifetimes with caller storage and a preallocated destination.
 
 - Optimize for sequential writes to a caller-supplied Stream. Compatibility with System.Xml.XmlWriter is optional. No encoding selector. Offer string and UTF-8 ReadOnlySpan<byte> overloads for text, including names and values. Avoid intermediate strings, transcoding already encoded content, boxing and per-write allocations.
 - In the default path the caller supplies the name again at each end tag. Do not retain open element names or a tree. Callers own nesting correctness. Always distinguish escaped text, attribute values and markup. Define malformed UTF-8, surrogate and illegal XML character behavior before exposing the API.

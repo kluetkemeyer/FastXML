@@ -1,8 +1,8 @@
 # FastXML
 
-FastXML is a planned UTF-8 XML writer and serializer library for .NET. The design separates a Native AOT path with build-time registration from an optional runtime generator.
+FastXML provides a UTF-8 XML writer for .NET. The planned serializer design separates a Native AOT path with build-time registration from an optional runtime generator.
 
-**Project status** — the [writer API](src/FastXml.Writer/FastXmlWriter.cs), [options](src/FastXml.Writer/FastXmlWriterOptions.cs), [contract tests](tests/FastXml.Tests/Writer) and [benchmarks](benchmarks/FastXml.Benchmarks/WriterBenchmarks.cs) are available for review. Writer operations throw `NotImplementedException`. Writer tests intentionally fail until implementation. There are no working serializers, comparative results or published packages yet.
+**Project status** — [FastXmlWriter](src/FastXml.Writer/FastXmlWriter.cs) accepts strings and UTF-8 spans, escapes XML content and offers optional structural validation through [SafeWrite](src/FastXml.Writer/FastXmlWriterOptions.cs). See the [contract tests](tests/FastXml.Tests/Writer) and [benchmarks](benchmarks/FastXml.Benchmarks/WriterBenchmarks.cs). Serializers and package publication are still planned.
 
 ## Start here
 
