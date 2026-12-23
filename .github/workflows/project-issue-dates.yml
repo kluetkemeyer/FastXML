@@ -1,0 +1,46 @@
+name: Project issue dates
+on:
+  issues:
+    types: [status_changed, closed]
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/project-issue-dates.yml'
+      - 'eng/project_issue_dates.py'
+      - 'eng/test_project_issue_dates.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: project-issue-dates-${{ github.event_name }}-${{ github.event.issue.number || github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s eng -p test_project_issue_dates.py
+
+  update-dates:
+    if: >-
+      github.event_name == 'issues' &&
+      (github.event.status.category == 'started' ||
+      github.event.status.category == 'completed' ||
+      (github.event.action == 'closed' && github.event.issue.state_reason == 'completed'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fill missing project dates
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          PROJECT_NUMBER: ${{ vars.PROJECT_NUMBER }}
+        run: python3 -B eng/project_issue_dates.py
