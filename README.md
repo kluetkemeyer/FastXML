@@ -2,7 +2,7 @@
 
 FastXML is a planned UTF-8 XML writer and serializer library for .NET. The design separates a Native AOT path with build-time registration from an optional runtime generator.
 
-**Project status** — infrastructure and specifications only. There are no public APIs, working serializers, benchmark results or published packages yet.
+**Project status** — the [writer API](src/FastXml.Writer/FastXmlWriter.cs), [options](src/FastXml.Writer/FastXmlWriterOptions.cs), [contract tests](tests/FastXml.Tests/Writer) and [benchmarks](benchmarks/FastXml.Benchmarks/WriterBenchmarks.cs) are available for review. Writer operations throw `NotImplementedException`. Writer tests intentionally fail until implementation. There are no working serializers, comparative results or published packages yet.
 
 ## Start here
 
@@ -13,7 +13,7 @@ pwsh -NoProfile -File ./eng/setup.ps1
 pwsh -NoProfile -File ./eng/verify.ps1
 ```
 
-Setup installs a checksum-verified Gitleaks binary under the ignored `.tools/` directory, enables hooks in this clone and scans history. Configure a [GitHub no-reply address](https://github.com/settings/emails) before making a commit. Verification restores locked packages from nuget.org, builds [FastXml.slnx](FastXml.slnx) in Release and checks formatting. The first product sources activate the test requirement.
+Setup installs a checksum-verified Gitleaks binary under the ignored `.tools/` directory, enables hooks in this clone and scans history. Configure a [GitHub no-reply address](https://github.com/settings/emails) before making a commit. Verification restores locked packages from nuget.org, builds [FastXml.slnx](FastXml.slnx) in Release, checks formatting and runs the tests.
 
 ## Planned components
 

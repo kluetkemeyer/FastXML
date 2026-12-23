@@ -93,24 +93,6 @@
           "xunit.extensibility.core": "[2.9.3]"
         }
       },
-      "fastxml.dynamic": {
-        "type": "Project",
-        "dependencies": {
-          "FastXml.RuntimeGenerator": "[1.0.0, )"
-        }
-      },
-      "fastxml.runtimegenerator": {
-        "type": "Project",
-        "dependencies": {
-          "FastXml.Static": "[1.0.0, )"
-        }
-      },
-      "fastxml.static": {
-        "type": "Project",
-        "dependencies": {
-          "FastXml.Writer": "[1.0.0, )"
-        }
-      },
       "fastxml.writer": {
         "type": "Project"
       }
