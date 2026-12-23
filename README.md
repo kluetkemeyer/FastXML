@@ -8,6 +8,8 @@ FastXML provides a UTF-8 XML writer for .NET. The planned serializer design sepa
 
 For small UTF-8 documents, FastXmlWriter had lower mean write times than `System.Xml.XmlWriter` in the measured workloads. With caller-provided scratch space and a preallocated destination, both unchecked FastXml paths measured 0 B of managed allocation per document. The framework writer was faster on the 256-item catalog. See the [benchmark results, trade-offs and reproduction steps](docs/writer-benchmarks.md).
 
+The [offline Samplelib comparison](docs/samplelib-benchmarks.md) covers 22 XML documents up to 30 MB, including namespaces, mixed content and deep nesting. All inputs are in the repository.
+
 ## Start here
 
 Use Git with SHA-256 repository support, PowerShell 7.2+ and the exact .NET SDK in [global.json](global.json). Run these commands from the repository root after reviewing the scripts.
