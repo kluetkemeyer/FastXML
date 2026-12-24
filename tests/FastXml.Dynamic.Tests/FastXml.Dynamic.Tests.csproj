@@ -9,6 +9,7 @@
     <Compile Include="../Fixtures/CombinedModelTests.cs" Link="Serialization/CombinedModelTests.cs" />
     <Compile Include="../Fixtures/InvalidScalarTests.cs" Link="Serialization/InvalidScalarTests.cs" />
     <Compile Include="../Fixtures/ModelDiscoveryTests.cs" Link="Serialization/ModelDiscoveryTests.cs" />
+    <Compile Include="../Fixtures/OverrideTests.cs" Link="Serialization/OverrideTests.cs" />
     <Compile Include="../Fixtures/RecursiveGraphTests.cs" Link="Serialization/RecursiveGraphTests.cs" />
     <Compile Include="../Fixtures/TypeNames/**/*.cs" Link="Serialization/TypeNames/%(RecursiveDir)%(Filename)%(Extension)" />
     <ProjectReference Include="../../src/FastXml.Dynamic/FastXml.Dynamic.csproj" />

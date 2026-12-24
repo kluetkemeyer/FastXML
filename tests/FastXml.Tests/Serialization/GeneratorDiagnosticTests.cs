@@ -60,6 +60,27 @@ public sealed class GeneratorDiagnosticTests
         Assert.Empty(result.GeneratedTrees);
     }
 
+    /// <summary>Reports the overriding property rather than its base or the registration.</summary>
+    [Theory]
+    [InlineData("[XmlAttribute(\"other\")]")]
+    [InlineData("[XmlAttribute(\"code\", Namespace = \"urn:other\")]")]
+    [InlineData("")]
+    public void InvalidOverrideReportsDeclaration(string annotation)
+    {
+        var syntax = CSharpSyntaxTree.ParseText($$"""
+            using FastXml;
+            using System.Xml.Serialization;
+            [assembly: FastXmlSerializable(typeof(Derived))]
+            public class Base { [XmlAttribute("code")] public virtual string Code { get; set; } }
+            public class Derived : Base { {{annotation}} public override string Code { get; set; } }
+            """);
+        var result = new GeneratorFixture().Run(GeneratorFixture.Compile(syntax), out _);
+        var error = Assert.Single(result.Diagnostics);
+        Assert.Equal("FXM001", error.Id);
+        Assert.Equal(syntax.ToString().LastIndexOf("Code", StringComparison.Ordinal), error.Location.SourceSpan.Start);
+        Assert.Empty(result.GeneratedTrees);
+    }
+
     /// <summary>Repeated attributes report the conflicting registration.</summary>
     [Fact]
     public void DuplicateRegistrationIsDiagnosed()
