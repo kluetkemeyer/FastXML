@@ -59,9 +59,12 @@ See the [performance report](performance.md) for all measurements, raw iteration
 
 The [book](../benchmarks/FastXml.Benchmarks/BookSerializerBenchmarks.cs) and [shelf](../benchmarks/FastXml.Benchmarks/BookShelfSerializerBenchmarks.cs) benchmarks compare compact UTF-8 output and reads with a warmed framework serializer. The shelf contains eight list entries, one shared featured book and three section numbers. Setup checks exact bytes and cross-reads every writer's output. The Dynamic methods measure a registered hit. Runtime methods exercise the unregistered twins from the dynamic test suite. The [large shelf](../benchmarks/FastXml.Benchmarks/LargeShelfSerializerBenchmarks.cs) repeats 512 books with ASCII, Unicode or escape-heavy titles. Grow methods include a new expanding stream per write. The framework reader and generated reader both prohibit DTDs. FastXml additionally enforces strict member matching and scalar limits.
 
+The [scaling shelf](../benchmarks/FastXml.Benchmarks/ScalingShelfBenchmarks.cs) uses the ASCII titles with 5,000, 50,000 and 500,000 books. Filter to reads for large-document comparisons. Setup also materializes the reference XML and multiple graphs, so allow additional memory beyond the measured read. Compare the same job on both revisions and keep the benchmark fixture identical. The [buffer tests](../tests/FastXml.Tests/Serialization/ScalarBufferTests.cs) count character pool events on the calling thread, including failures and synchronous reentry.
+
 For each smoke model the console benchmark times 100,000 generated write/read pairs after 10,000 warmups with changing IDs, a preallocated destination and a checksum. The allocation counter covers both directions and the returned model. Add `--extended` to `--benchmark` for 300,000 warmups per model. The `--startup` option exits at entry before the smoke checks. Treat a single console run as a smoke measurement. Use matched deployment settings and multiple runs for JIT versus native comparisons.
 
 ```sh
+dotnet run -c Release --project benchmarks/FastXml.Benchmarks -- --filter '*ScalingShelfBenchmarks*Read*' --job Short
 dotnet run -c Release --project benchmarks/FastXml.Benchmarks -- --filter '*Book*SerializerBenchmarks*' --job Short
 dotnet run -c Release --project tests/FastXml.AotSmoke -- --benchmark
 pwsh ./eng/aot.ps1 -Benchmark
