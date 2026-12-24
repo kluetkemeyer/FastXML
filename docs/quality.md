@@ -51,6 +51,28 @@ Run `pwsh ./eng/aot.ps1` with a native toolchain. The [smoke consumer](../tests/
 
 The normal solution restore uses `packages.lock.json`. The executable scopes native publishing to `FastXmlSmokeRid` and uses separate `packages.aot.<rid>.lock.json` files for win-x64 and linux-x64. For an intentional toolchain update, review the native pack version in Directory.Packages.props, run `dotnet restore tests/FastXml.AotSmoke -p:FastXmlSmokeRid=<rid> --configfile NuGet.Config` for each RID and inspect both lock diffs. CI runs the Linux executable.
 
+## NuGet packages
+
+From a clean product tree run `pwsh ./eng/pack.ps1 -Native -CheckRemote` with the pinned SDK and
+native toolchain. Each run creates a fresh feed and package cache under `artifacts/packages/<run>/`.
+Use the printed feed directory as a local NuGet source. For example, from a .NET 10 console project
+outside the repository run `dotnet add package FastXml.Static --version 0.1.0-preview.1 --source <feed>`.
+
+The script restores the locked solution, builds Release and checks all four MIT packages and their
+portable symbol archives. It checks every tracked source checksum in the shipped PDBs. The compiler
+receives an explicit Source Link map because the SDK GitHub provider rejects SHA-256 Git IDs.
+`-CheckRemote` also fetches one source per assembly at HEAD and compares its checksum. Omit that
+switch for local commits or synthetic PR merge revisions unavailable on GitHub.
+
+Isolated consumers install Writer, Dynamic and Static through NuGet. They exercise output, runtime
+generation and the static smoke fixtures. The API check compares runtime signatures with the reviewed
+snapshot. Inspect the candidate PublicApi.txt in the run directory on a mismatch. Review attributes,
+inheritance and behavior separately. The optional `-Native` switch publishes and runs the static
+consumer as native code. Run both switches before release approval.
+
+Confirm package name ownership, version, API review, CI results and performance evidence before
+approving a release. These scripts never push packages, symbols, tags or releases.
+
 ## Measurements
 
 See the [performance report](performance.md) for all measurements, raw iterations and deployment commands.

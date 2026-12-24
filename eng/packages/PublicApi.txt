@@ -1,0 +1,123 @@
+[FastXml.Dynamic]
+static class FastXml.FastDynamicXmlSerializer
+    public static T Deserialize<T>(System.IO.Stream stream)
+    public static void Serialize<T>(System.IO.Stream stream, T value, FastXml.FastXmlSerializerOptions options = default(FastXml.FastXmlSerializerOptions))
+[FastXml.RuntimeGenerator]
+[FastXml.Static]
+static class FastXml.FastStaticXmlSerializer
+    public static T Deserialize<T>(System.IO.Stream stream)
+    public static void Serialize<T>(System.IO.Stream stream, T value, FastXml.FastXmlSerializerOptions options = default(FastXml.FastXmlSerializerOptions))
+sealed class FastXml.FastXmlSerializableAttribute
+    public FastXmlSerializableAttribute(System.Type type)
+    public System.Type Type { get; }
+sealed class FastXml.FastXmlSerializationException
+    public FastXmlSerializationException()
+    public FastXmlSerializationException(string? message)
+    public FastXmlSerializationException(string? message, System.Exception? innerException)
+    public override string Message { get; }
+readonly struct FastXml.FastXmlSerializerOptions
+    public FastXmlSerializerOptions()
+    public bool Equals(FastXml.FastXmlSerializerOptions other)
+    public bool PrettyPrint { get; init; }
+    public bool WriteXmlDeclaration { get; init; }
+    public char IndentCharacter { get; init; }
+    public int IndentSize { get; init; }
+    public override bool Equals(object obj)
+    public override int GetHashCode()
+    public override string ToString()
+    public static FastXml.FastXmlSerializerOptions Default { get; }
+    public static bool operator !=(FastXml.FastXmlSerializerOptions left, FastXml.FastXmlSerializerOptions right)
+    public static bool operator ==(FastXml.FastXmlSerializerOptions left, FastXml.FastXmlSerializerOptions right)
+    public string NewLine { get; init; }
+abstract class FastXml.Generation.FastXmlObjectSerializer<T>
+    protected FastXmlObjectSerializer(string root, bool nullable, int memberCount)
+    protected T ReadExact(System.Xml.XmlReader reader)
+    protected T ReadObject(System.Xml.XmlReader reader, bool nullable)
+    protected T ReadObject(System.Xml.XmlReader reader, bool nullable, bool allowType)
+    protected TNumber ReadNumber<TNumber>(System.Xml.XmlReader reader) where TNumber : System.Numerics.INumberBase<TNumber>
+    protected abstract T Create()
+    protected abstract int FindMember(string name, string xmlNamespace, bool attribute, string inherited)
+    protected abstract void Assign(ref T model, int slot, string text)
+    protected abstract void WriteMembers(ref FastXml.FastXmlWriter writer, T model)
+    protected bool ReadBoolean(System.Xml.XmlReader reader)
+    protected bool ReadNil(System.Xml.XmlReader reader, bool nullable)
+    protected bool StartContainer(System.Xml.XmlReader reader)
+    protected int Resolve(System.Xml.XmlReader reader, System.Span<bool> seen, string inherited)
+    protected static System.DateTimeOffset ParseOffset(string text)
+    protected static void CheckCount(int count)
+    protected static void CheckDepth(int depth)
+    protected static void PrependWriteMember(FastXml.FastXmlSerializationException error, string member)
+    protected static void WriteNil(ref FastXml.FastXmlWriter writer, string name, int depth, string? xmlNamespace)
+    protected static void WriteType(ref FastXml.FastXmlWriter writer, string name, string? xmlNamespace)
+    protected string ReadScalar(System.Xml.XmlReader reader, bool hasAttributes = false)
+    protected virtual T ReadTyped(System.Xml.XmlReader reader, string name, string xmlNamespace)
+    protected virtual bool Accepts(System.Type type)
+    protected virtual bool IsRepeated(int slot)
+    protected virtual int TextSlot { get; }
+    protected virtual string RootNamespace { get; }
+    protected virtual void ReadElements(System.Xml.XmlReader reader, ref T model, System.Span<bool> seen, string inherited)
+    protected void CheckItem(System.Xml.XmlReader reader, string name, string xmlNamespace, int count)
+    public T Deserialize(System.IO.Stream stream)
+    public void Serialize(System.IO.Stream stream, T value, FastXml.FastXmlSerializerOptions options)
+static class FastXml.Generation.FastXmlSerializerRegistry
+    public static void Register<T>(FastXml.Generation.IFastXmlSerializer<T> serializer)
+interface FastXml.Generation.IFastXmlSerializer<T>
+    T Deserialize(System.IO.Stream stream)
+    void Serialize(System.IO.Stream stream, T value, FastXml.FastXmlSerializerOptions options)
+[FastXml.Writer]
+ref struct FastXml.FastXmlWriter
+    public FastXmlWriter()
+    public FastXmlWriter(System.IO.Stream stream)
+    public FastXmlWriter(System.IO.Stream stream, FastXml.FastXmlWriterOptions options)
+    public FastXmlWriter(System.IO.Stream stream, System.Span<byte> buffer)
+    public FastXmlWriter(System.IO.Stream stream, System.Span<byte> buffer, FastXml.FastXmlWriterOptions options)
+    public const int Inline = -1
+    public readonly FastXml.FastXmlWriterOptions Options { get; }
+    public void Complete()
+    public void Dispose()
+    public void Flush()
+    public void WriteAttribute(scoped System.ReadOnlySpan<byte> name, scoped System.ReadOnlySpan<byte> value)
+    public void WriteAttribute(scoped System.ReadOnlySpan<byte> name, string value)
+    public void WriteAttribute(string name, scoped System.ReadOnlySpan<byte> value)
+    public void WriteAttribute(string name, string value)
+    public void WriteAttribute<T>(scoped System.ReadOnlySpan<byte> name, T value) where T : System.IUtf8SpanFormattable
+    public void WriteAttribute<T>(string name, T value) where T : System.IUtf8SpanFormattable
+    public void WriteCData(scoped System.ReadOnlySpan<byte> value)
+    public void WriteCData(string value)
+    public void WriteComment(scoped System.ReadOnlySpan<byte> value, int indentationLevel = 0)
+    public void WriteComment(string value, int indentationLevel = 0)
+    public void WriteElement(scoped System.ReadOnlySpan<byte> name, scoped System.ReadOnlySpan<byte> value, int indentationLevel = 0)
+    public void WriteElement(scoped System.ReadOnlySpan<byte> name, string value, int indentationLevel = 0)
+    public void WriteElement(string name, scoped System.ReadOnlySpan<byte> value, int indentationLevel = 0)
+    public void WriteElement(string name, string value, int indentationLevel = 0)
+    public void WriteElement<T>(scoped System.ReadOnlySpan<byte> name, T value, int indentationLevel = 0) where T : System.IUtf8SpanFormattable
+    public void WriteElement<T>(string name, T value, int indentationLevel = 0) where T : System.IUtf8SpanFormattable
+    public void WriteEmptyElement(scoped System.ReadOnlySpan<byte> name, int indentationLevel = 0)
+    public void WriteEmptyElement(string name, int indentationLevel = 0)
+    public void WriteEndElement(scoped System.ReadOnlySpan<byte> name, int indentationLevel = 0)
+    public void WriteEndElement(string name, int indentationLevel = 0)
+    public void WriteProcessingInstruction(scoped System.ReadOnlySpan<byte> target, scoped System.ReadOnlySpan<byte> data, int indentationLevel = 0)
+    public void WriteProcessingInstruction(string target, string data, int indentationLevel = 0)
+    public void WriteRaw(scoped System.ReadOnlySpan<byte> xml)
+    public void WriteRaw(string xml)
+    public void WriteStartElement(scoped System.ReadOnlySpan<byte> name, int indentationLevel = 0)
+    public void WriteStartElement(string name, int indentationLevel = 0)
+    public void WriteText(scoped System.ReadOnlySpan<byte> value)
+    public void WriteText(string value)
+    public void WriteValue<T>(T value) where T : System.IUtf8SpanFormattable
+readonly struct FastXml.FastXmlWriterOptions
+    public FastXmlWriterOptions()
+    public bool Equals(FastXml.FastXmlWriterOptions other)
+    public bool PrettyPrint { get; init; }
+    public bool SafeWrite { get; init; }
+    public bool ValidateNames { get; init; }
+    public bool WriteXmlDeclaration { get; init; }
+    public char IndentCharacter { get; init; }
+    public int IndentSize { get; init; }
+    public override bool Equals(object obj)
+    public override int GetHashCode()
+    public override string ToString()
+    public static FastXml.FastXmlWriterOptions Default { get; }
+    public static bool operator !=(FastXml.FastXmlWriterOptions left, FastXml.FastXmlWriterOptions right)
+    public static bool operator ==(FastXml.FastXmlWriterOptions left, FastXml.FastXmlWriterOptions right)
+    public string NewLine { get; init; }
