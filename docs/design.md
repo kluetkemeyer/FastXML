@@ -16,6 +16,26 @@ The runtime targets .NET 10 initially. The source generator targets .NET Standar
 
 The public entry points in `FastXml` are `FastXmlWriter`, `FastStaticXmlSerializer` and `FastDynamicXmlSerializer`. The two serializer classes have distinct names so a consumer can reference both assemblies.
 
+## NuGet package boundaries
+
+The preview uses four package IDs and keeps the existing assembly names.
+
+| Package | Contents | Exact dependency |
+| --- | --- | --- |
+| FastXml.Writer | FastXml.Writer.dll | None |
+| FastXml.Core | FastXml.Static.dll with the registry and generated-code contracts | FastXml.Writer |
+| FastXml.Static | FastXml.SourceGenerator.dll under analyzers/dotnet/cs | FastXml.Core |
+| FastXml.Dynamic | FastXml.Dynamic.dll and FastXml.RuntimeGenerator.dll | FastXml.Core |
+
+Reference FastXml.Static directly in every C# project that generates serializers. Both entry points
+share the same runtime registry when installed together. Dynamic-only projects avoid the compiler plugin.
+Roslyn stays in the compiler host. The [runtime API snapshot](../eng/packages/PublicApi.txt) includes
+the protected surface used by generated serializers. Review changes to generated calls alongside this snapshot.
+
+All four packages share a SemVer version and pin internal dependencies for the preview. Increment the
+prerelease number for each distributed build. Review compatibility before 1.0 and reserve breaking changes
+after 1.0 for major versions. Packaging changes neither XML behavior nor runtime allocations.
+
 ## UTF-8 writer
 
 The [writer signatures](../src/FastXml.Writer/FastXmlWriter.cs) and [tests](../tests/FastXml.Tests/Writer) define the contract. The writer is a synchronous disposable ref struct. Construct it with a writable stream and pass it by reference to helpers. Zero-initialized and explicitly constructed options behave identically.

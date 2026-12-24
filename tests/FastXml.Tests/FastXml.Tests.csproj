@@ -5,7 +5,10 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Fixtures/BinaryTextTests.cs" Link="Serialization/BinaryTextTests.cs" />
+    <Compile Include="../Fixtures/CombinedCollectionTests.cs" Link="Serialization/CombinedCollectionTests.cs" />
+    <Compile Include="../Fixtures/ModelDiscoveryTests.cs" Link="Serialization/ModelDiscoveryTests.cs" />
     <Compile Include="../Fixtures/RecursiveGraphTests.cs" Link="Serialization/RecursiveGraphTests.cs" />
+    <Compile Include="../Fixtures/TypeNames/**/*.cs" Link="Serialization/TypeNames/%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="../Fixtures/DispatchProbeSerializer.cs" Link="DispatchProbeSerializer.cs" />
     <Compile Include="../Fixtures/Book.cs" Link="Book.cs" />
     <Compile Include="../Fixtures/BookShelf.cs" Link="BookShelf.cs" />
