@@ -79,6 +79,12 @@ The [source generator](../src/FastXml.SourceGenerator) reads assembly markers an
 
 The [contract tests](../tests/FastXml.Tests/Serialization/SerializerContractTests.cs) cover forwarding, registration, failures and concurrent reuse. A [fixed test double](../tests/Fixtures/DispatchProbeSerializer.cs) exercises both endpoints without implementing a general XML mapper.
 
+### Recursive writes
+
+Each recursive object edge opens at least one XML element. The root counts as one, a flat item adds one and a wrapped item adds two. Subtype dispatch reuses the current element and resolves the exact runtime type before writing members. A separate object depth counter would duplicate the XML bound for supported recursive mappings. Both readers and writers currently enforce a fixed 128 elements. Exposing the configurable limit described in the mapping contract requires a separate options design covering both directions and safe upper bounds.
+
+On write failure, generated code uses the protected `PrependWriteMember` helper to record CLR member names as the exception unwinds. The message includes the mapped root and member path, without values or collection indices. Path storage is allocated only on failure. This does not change the XML format or preserve object identity.
+
 ### Runtime generation and caching
 
 The [runtime generator](../src/FastXml.RuntimeGenerator) reads CLR metadata once per closed root graph. It uses CustomAttributeData to distinguish omitted settings from explicit false, empty or negative values without executing attribute constructors. It queues each reachable type before following its edges. A recursive declaration refers back to a graph index and never re-enters the root cache. Shared mapping records and the namespace-conflict validator compile into both generators. CLR handles are confined to the runtime binding step.

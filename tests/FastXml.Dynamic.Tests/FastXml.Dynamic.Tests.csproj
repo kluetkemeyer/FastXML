@@ -4,6 +4,7 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Fixtures/RecursiveGraphTests.cs" Link="Serialization/RecursiveGraphTests.cs" />
     <ProjectReference Include="../../src/FastXml.Dynamic/FastXml.Dynamic.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />

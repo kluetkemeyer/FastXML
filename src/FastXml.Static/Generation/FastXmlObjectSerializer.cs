@@ -63,6 +63,11 @@ public abstract class FastXmlObjectSerializer<T> : IFastXmlSerializer<T>
             writer.WriteEndElement(_root, TextSlot >= 0 ? FastXmlWriter.Inline : 0);
             writer.Complete();
         }
+        catch (FastXmlSerializationException error)
+        {
+            error.PrependName(_root);
+            throw;
+        }
         finally
         {
             writer.Dispose();
@@ -331,6 +336,13 @@ public abstract class FastXmlObjectSerializer<T> : IFastXmlSerializer<T>
         {
             throw new FastXmlSerializationException("Collection item limit exceeded.");
         }
+    }
+
+    /// <summary>Records the declared member name when propagating a generated write failure.</summary>
+    protected static void PrependWriteMember(FastXmlSerializationException error, string member)
+    {
+        ArgumentNullException.ThrowIfNull(error);
+        error.PrependName(member);
     }
 
     /// <summary>Zero-based depth counts object, wrapper and scalar elements alike.</summary>

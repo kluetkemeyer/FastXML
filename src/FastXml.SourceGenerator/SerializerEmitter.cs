@@ -127,6 +127,8 @@ internal static class SerializerEmitter
         int position = 0;
         foreach (var member in mapping.Members.OrderByDescending(m => m.Attribute))
         {
+            source.AppendLine("        try");
+            source.AppendLine("        {");
             // Guard the complete write, including the getter, the namespace declaration and the nil branch.
             if (member.Specified != SpecifiedAccess.None)
             {
@@ -139,6 +141,15 @@ internal static class SerializerEmitter
             {
                 source.AppendLine("        }");
             }
+
+            source.AppendLine($$"""
+                    }
+                    catch (global::FastXml.FastXmlSerializationException error)
+                    {
+                        PrependWriteMember(error, {{Literal(member.Name)}});
+                        throw;
+                    }
+                """);
         }
 
         if (trackPath && !mapping.Struct)

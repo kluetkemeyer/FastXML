@@ -182,7 +182,15 @@ internal sealed partial class RuntimeSerializer<T> : FastXmlObjectSerializer<T>,
 
         foreach (var slot in _writeOrder)
         {
-            slot.Write(ref writer, model, depth + 1, path);
+            try
+            {
+                slot.Write(ref writer, model, depth + 1, path);
+            }
+            catch (FastXmlSerializationException error)
+            {
+                PrependWriteMember(error, slot.Member.Name);
+                throw;
+            }
         }
 
         if (!Mapping.Struct)
