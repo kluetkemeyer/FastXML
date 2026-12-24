@@ -8,9 +8,9 @@ internal static class Program
     /// <summary>Forwards command-line filters and reports incomplete measurements as failures.</summary>
     private static int Main(string[] args)
     {
-        if (args is ["--runtime", "read" or "write"])
+        if (args is ["--runtime" or "--static" or "--framework", "read" or "write"])
         {
-            RuntimeSerializerProbe.Run(args[1] == "read");
+            BookSerializerProbe.Run(args[0], args[1] == "read");
             return 0;
         }
 

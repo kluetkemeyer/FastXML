@@ -34,9 +34,11 @@ Book copy = FastDynamicXmlSerializer.Deserialize<Book>(stream);
 
 Runtime generation requires dynamic code and preserved model metadata. Use the static path for trimmed and Native AOT applications. See [runtime generation and caching](docs/design.md#runtime-generation-and-caching) for failure and lifetime rules.
 
+The [performance report](docs/performance.md) compares static generation, runtime generation, registered dispatch and .NET XmlSerializer. It also measures first use and self-contained JIT versus Native AOT deployment.
+
 ## Choosing a writer
 
-For applications that already have UTF-8 data, FastXmlWriter can reduce both write time and managed allocations. Generating the compact 50 MB book catalog without a declaration took 60.09 ms with name validation and 44.53 ms with prevalidated names, compared with 71.85 ms for `System.Xml.XmlWriter` using typed IDs. For string inputs the framework writer was faster than the default FastXml string path in this case. See the [runtime charts](docs/writer-comparison.md) and [synthetic benchmarks](docs/writer-benchmarks.md).
+For applications that already have UTF-8 data, FastXmlWriter can reduce both write time and managed allocations. Generating the compact 50 MB book catalog without a declaration took 63.38 ms with name validation and 42.99 ms with prevalidated names, compared with 71.85 ms for `System.Xml.XmlWriter` using typed IDs. For string inputs the framework writer was faster than the default FastXml string path in this case. See the [runtime charts](docs/writer-comparison.md) and [synthetic benchmarks](docs/writer-benchmarks.md).
 
 `ValidateNames` defaults to true. Only set it to false when every element and attribute name is already verified, for example during serializer generation. `SafeWrite` independently checks document structure. See the [writer contract](docs/design.md#utf-8-writer).
 

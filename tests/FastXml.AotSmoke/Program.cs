@@ -17,6 +17,12 @@ internal static class Program
             throw new InvalidOperationException("Expected a native executable.");
         }
 
+        // Let the external timer observe process startup through entry and shutdown only.
+        if (args.Contains("--startup"))
+        {
+            return;
+        }
+
         using var buffer = new MemoryStream(4096);
         CheckRoundTrip(buffer, new Book { Id = 7, Title = "A & B", Price = 3.25m, Available = true },
             """<book id="7"><title>A &amp; B</title><price>3.25</price><available>true</available></book>"""u8);
@@ -30,9 +36,10 @@ internal static class Program
         if (args.Contains("--benchmark"))
         {
             var book = new Book { Title = "A & B", Price = 9.95m };
-            Measure(buffer, book, book);
+            int warmup = args.Contains("--extended") ? 300_000 : 10_000;
+            Measure(buffer, book, book, warmup);
             var shelf = new BookShelf { Featured = book, Books = [book, new Book { Id = 15 }], Sections = [1, 2, 1] };
-            Measure(buffer, shelf, book);
+            Measure(buffer, shelf, book, warmup);
         }
     }
 
@@ -131,10 +138,10 @@ internal static class Program
     }
 
     /// <summary>Times generated XML round trips with preallocated destination storage.</summary>
-    private static void Measure<T>(MemoryStream buffer, T value, Book book)
+    private static void Measure<T>(MemoryStream buffer, T value, Book book, int warmup)
     {
         const int iterations = 100_000;
-        RunPairs(buffer, value, book, 10_000);
+        RunPairs(buffer, value, book, warmup);
         // Initialize the platform timer before measuring thread allocations.
         _ = Stopwatch.GetElapsedTime(Stopwatch.GetTimestamp());
         long before = GC.GetAllocatedBytesForCurrentThread();

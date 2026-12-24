@@ -26,28 +26,28 @@
 <circle cx='642' cy='151' r='4' fill='white' stroke='#b45309' stroke-width='2.5'/>
 <path d='M650 151 L675 151 H686' stroke='#b45309' fill='none'/>
 <g fill='#b45309' font-weight='600'><text x='696' y='156'>Previous FastXml</text><text x='937' y='156' text-anchor='end'>175.05</text></g>
-<polyline points='167,410 262,375 357,351 452,315 642,264' fill='none' stroke='#34445a' stroke-width='3.5' stroke-dasharray='12 5'/>
+<polyline points='167,410 262,380 357,349 452,320 642,263' fill='none' stroke='#34445a' stroke-width='3.5' stroke-dasharray='12 5'/>
 <circle cx='167' cy='410' r='4' fill='white' stroke='#34445a' stroke-width='2.5'/>
-<circle cx='262' cy='375' r='4' fill='white' stroke='#34445a' stroke-width='2.5'/>
-<circle cx='357' cy='351' r='4' fill='white' stroke='#34445a' stroke-width='2.5'/>
-<circle cx='452' cy='315' r='4' fill='white' stroke='#34445a' stroke-width='2.5'/>
-<circle cx='642' cy='264' r='4' fill='white' stroke='#34445a' stroke-width='2.5'/>
-<path d='M650 264 L675 264 H686' stroke='#34445a' fill='none'/>
-<g fill='#34445a' font-weight='600'><text x='696' y='269'>.NET XmlWriter</text><text x='937' y='269' text-anchor='end'>106.75</text></g>
-<polyline points='167,414 262,388 357,360 452,337 642,286' fill='none' stroke='#304ec4' stroke-width='3.5' stroke-dasharray='none'/>
-<circle cx='167' cy='414' r='4' fill='white' stroke='#304ec4' stroke-width='2.5'/>
-<circle cx='262' cy='388' r='4' fill='white' stroke='#304ec4' stroke-width='2.5'/>
-<circle cx='357' cy='360' r='4' fill='white' stroke='#304ec4' stroke-width='2.5'/>
-<circle cx='452' cy='337' r='4' fill='white' stroke='#304ec4' stroke-width='2.5'/>
-<circle cx='642' cy='286' r='4' fill='white' stroke='#304ec4' stroke-width='2.5'/>
-<path d='M650 286 L675 310 H686' stroke='#304ec4' fill='none'/>
-<g fill='#304ec4' font-weight='600'><text x='696' y='315'>New · names checked</text><text x='937' y='315' text-anchor='end'>93.04</text></g>
-<polyline points='167,422 262,402 357,384 452,364 642,330' fill='none' stroke='#007766' stroke-width='3.5' stroke-dasharray='none'/>
-<circle cx='167' cy='422' r='4' fill='white' stroke='#007766' stroke-width='2.5'/>
-<circle cx='262' cy='402' r='4' fill='white' stroke='#007766' stroke-width='2.5'/>
-<circle cx='357' cy='384' r='4' fill='white' stroke='#007766' stroke-width='2.5'/>
-<circle cx='452' cy='364' r='4' fill='white' stroke='#007766' stroke-width='2.5'/>
+<circle cx='262' cy='380' r='4' fill='white' stroke='#34445a' stroke-width='2.5'/>
+<circle cx='357' cy='349' r='4' fill='white' stroke='#34445a' stroke-width='2.5'/>
+<circle cx='452' cy='320' r='4' fill='white' stroke='#34445a' stroke-width='2.5'/>
+<circle cx='642' cy='263' r='4' fill='white' stroke='#34445a' stroke-width='2.5'/>
+<path d='M650 263 L675 263 H686' stroke='#34445a' fill='none'/>
+<g fill='#34445a' font-weight='600'><text x='696' y='268'>.NET XmlWriter</text><text x='937' y='268' text-anchor='end'>107.42</text></g>
+<polyline points='167,416 262,391 357,367 452,344 642,296' fill='none' stroke='#304ec4' stroke-width='3.5' stroke-dasharray='none'/>
+<circle cx='167' cy='416' r='4' fill='white' stroke='#304ec4' stroke-width='2.5'/>
+<circle cx='262' cy='391' r='4' fill='white' stroke='#304ec4' stroke-width='2.5'/>
+<circle cx='357' cy='367' r='4' fill='white' stroke='#304ec4' stroke-width='2.5'/>
+<circle cx='452' cy='344' r='4' fill='white' stroke='#304ec4' stroke-width='2.5'/>
+<circle cx='642' cy='296' r='4' fill='white' stroke='#304ec4' stroke-width='2.5'/>
+<path d='M650 296 L675 309 H686' stroke='#304ec4' fill='none'/>
+<g fill='#304ec4' font-weight='600'><text x='696' y='314'>New · names checked</text><text x='937' y='314' text-anchor='end'>87.23</text></g>
+<polyline points='167,421 262,404 357,385 452,366 642,330' fill='none' stroke='#007766' stroke-width='3.5' stroke-dasharray='none'/>
+<circle cx='167' cy='421' r='4' fill='white' stroke='#007766' stroke-width='2.5'/>
+<circle cx='262' cy='404' r='4' fill='white' stroke='#007766' stroke-width='2.5'/>
+<circle cx='357' cy='385' r='4' fill='white' stroke='#007766' stroke-width='2.5'/>
+<circle cx='452' cy='366' r='4' fill='white' stroke='#007766' stroke-width='2.5'/>
 <circle cx='642' cy='330' r='4' fill='white' stroke='#007766' stroke-width='2.5'/>
-<path d='M650 330 L675 356 H686' stroke='#007766' fill='none'/>
-<g fill='#007766' font-weight='600'><text x='696' y='361'>New · names trusted</text><text x='937' y='361' text-anchor='end'>66.89</text></g>
+<path d='M650 330 L675 355 H686' stroke='#007766' fill='none'/>
+<g fill='#007766' font-weight='600'><text x='696' y='360'>New · names trusted</text><text x='937' y='360' text-anchor='end'>66.55</text></g>
 </g></svg>

@@ -53,11 +53,13 @@ The normal solution restore uses `packages.lock.json`. The executable scopes nat
 
 ## Measurements
 
+See the [performance report](performance.md) for all measurements, raw iterations and deployment commands.
+
 ### Generated serializer
 
-The [book](../benchmarks/FastXml.Benchmarks/BookSerializerBenchmarks.cs) and [shelf](../benchmarks/FastXml.Benchmarks/BookShelfSerializerBenchmarks.cs) benchmarks compare compact UTF-8 output and reads with a warmed framework serializer. The shelf contains eight list entries, one shared featured book and three section numbers. Setup checks exact bytes and cross-reads every writer's output. Both FastXml facades resolve the same generated instance. The dynamic case measures a registered hit. The framework reader and generated reader both prohibit DTDs. FastXml additionally enforces strict member matching and scalar limits.
+The [book](../benchmarks/FastXml.Benchmarks/BookSerializerBenchmarks.cs) and [shelf](../benchmarks/FastXml.Benchmarks/BookShelfSerializerBenchmarks.cs) benchmarks compare compact UTF-8 output and reads with a warmed framework serializer. The shelf contains eight list entries, one shared featured book and three section numbers. Setup checks exact bytes and cross-reads every writer's output. The Dynamic methods measure a registered hit. Runtime methods exercise the unregistered twins from the dynamic test suite. The [large shelf](../benchmarks/FastXml.Benchmarks/LargeShelfSerializerBenchmarks.cs) repeats 512 books with ASCII, Unicode or escape-heavy titles. Grow methods include a new expanding stream per write. The framework reader and generated reader both prohibit DTDs. FastXml additionally enforces strict member matching and scalar limits.
 
-For each smoke model the console benchmark times 100,000 generated write/read pairs after 10,000 warmups with changing IDs, a preallocated destination and a checksum. The allocation counter covers both directions and the returned model. Treat a single console run as a smoke measurement. Use matched deployment settings and multiple runs for JIT versus native comparisons.
+For each smoke model the console benchmark times 100,000 generated write/read pairs after 10,000 warmups with changing IDs, a preallocated destination and a checksum. The allocation counter covers both directions and the returned model. Add `--extended` to `--benchmark` for 300,000 warmups per model. The `--startup` option exits at entry before the smoke checks. Treat a single console run as a smoke measurement. Use matched deployment settings and multiple runs for JIT versus native comparisons.
 
 ```sh
 dotnet run -c Release --project benchmarks/FastXml.Benchmarks -- --filter '*Book*SerializerBenchmarks*' --job Short
@@ -67,7 +69,7 @@ pwsh ./eng/aot.ps1 -Benchmark
 
 ### Runtime first use
 
-Run the [runtime probe](../benchmarks/FastXml.Benchmarks/RuntimeSerializerProbe.cs) in a fresh process for each direction. It links the unregistered book fixture, checks independent UTF-8 bytes and model values, then measures 100,000 calls after 10,000 warmups. The first call includes mapping, compilation, JIT work and one operation. Timings exclude process startup, stream construction, fixture preparation and validation. Each iteration resets a preallocated stream. The allocation counter covers managed allocations on the calling thread, including returned models. Repeat each command in separate processes and treat the results as smoke measurements.
+Run the [book probe](../benchmarks/FastXml.Benchmarks/BookSerializerProbe.cs) in a fresh process for each direction. Select `--framework`, `--static` or `--runtime`. The probe links both book fixtures, checks independent UTF-8 bytes and model values, then measures 100,000 calls after 10,000 warmups. The first call includes one operation, JIT work and any runtime mapping or framework construction. Timings exclude process startup, stream construction, fixture preparation and validation. Each iteration resets a preallocated stream. The allocation counter covers managed allocations on the calling thread, including returned models. Repeat each command in separate processes and treat the results as smoke measurements.
 
 ```sh
 dotnet run -c Release --project benchmarks/FastXml.Benchmarks -- --runtime read

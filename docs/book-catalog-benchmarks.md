@@ -24,37 +24,27 @@ Compare writers within one layout. Indented documents contain about 14% fewer bo
 
 ## Results
 
-For compact output without a declaration, the optimized UTF-8 path took **60.09 ms** with name validation and **44.53 ms** with trusted names. The [previous writer](writer-comparison.md#generated-50-mb-book-catalog) took 99.86 ms. The two framework paths took 71.85 ms with typed IDs and 69.07 ms with buffered IDs. With string input the checked FastXml path took 75.01 ms. Small differences between paths can be within measurement uncertainty.
+For compact XML without a declaration, checked UTF-8 took 63.38 ms and trusted UTF-8 took 42.99 ms. Checked strings took 74.98 ms against 71.85 ms for framework typed IDs. The buffered ID control shows how much memory the framework can save when formatting integers into reusable storage.
 
-The table reports mean milliseconds per complete catalog. `Trusted` means `ValidateNames = false` for prevalidated element and attribute names. `Safe` enables structural checks independently. The [full CSV](book-catalog-benchmarks.csv) includes output size, book count, timing variability, throughput, managed allocations and collection counts for all 40 cases.
+Mean milliseconds per catalog. Each FastXml cell shows **checked / trusted** names.
 
-| Writer | Compact, no declaration | Compact, declaration | Indented, no declaration | Indented, declaration |
-| --- | ---: | ---: | ---: | ---: |
-| `DotNet` | 71.85 | 73.06 | 86.26 | 75.23 |
-| `DotNetBufferedIds` | 69.07 | 69.71 | 79.32 | 73.43 |
-| `FastStrings` | 75.01 | 75.75 | 70.62 | 69.49 |
-| `FastStringsTrusted` | 71.25 | 69.71 | 62.53 | 62.10 |
-| `FastUtf8` | 60.09 | 65.27 | 65.56 | 60.05 |
-| `FastUtf8Trusted` | 44.53 | 48.29 | 43.32 | 45.64 |
-| `SafeStrings` | 95.24 | 102.42 | 86.84 | 87.30 |
-| `SafeStringsTrusted` | 89.56 | 94.27 | 86.37 | 81.50 |
-| `SafeUtf8` | 79.91 | 78.49 | 72.49 | 72.15 |
-| `SafeUtf8Trusted` | 59.08 | 64.74 | 55.62 | 54.05 |
+| Layout | Declaration | .NET | .NET buffered IDs | Strings | UTF-8 | Safe strings | Safe UTF-8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Compact | Off | 71.85 | 67.66 | 74.98 / 67.82 | 63.38 / 42.99 | 95.38 / 89.33 | 75.92 / 56.70 |
+| Indented | Off | 73.52 | 71.17 | 67.76 / 60.18 | 56.79 / 42.29 | 84.09 / 80.69 | 68.98 / 52.49 |
+| Compact | On | 69.74 | 66.50 | 72.52 / 68.02 | 59.37 / 45.43 | 94.02 / 90.87 | 72.75 / 56.95 |
+| Indented | On | 73.57 | 70.50 | 67.88 / 61.19 | 56.75 / 42.53 | 85.81 / 81.52 | 67.86 / 52.98 |
 
-Managed bytes per catalog exclude the 50 MB destination. The declaration and name validation settings did not change allocations in this run.
+### Managed bytes per catalog
 
-| Writer | Compact | Indented |
-| --- | ---: | ---: |
-| `DotNet` | 11,345,928 | 9,692,304 |
-| `DotNetBufferedIds` | 7,328 | 7,384 |
-| `FastStrings` | 0 | 0 |
-| `FastStringsTrusted` | 0 | 0 |
-| `FastUtf8` | 0 | 0 |
-| `FastUtf8Trusted` | 0 | 0 |
-| `SafeStrings` | 472 | 472 |
-| `SafeStringsTrusted` | 472 | 472 |
-| `SafeUtf8` | 472 | 472 |
-| `SafeUtf8Trusted` | 472 | 472 |
+Both name settings gave the same allocation counts.
+
+| Layout | Declaration | .NET | .NET buffered IDs | Strings | UTF-8 | Safe strings | Safe UTF-8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Compact | Off | 11345928 | 7328 | 0 | 0 | 472 | 472 |
+| Indented | Off | 9692304 | 7384 | 0 | 0 | 472 | 472 |
+| Compact | On | 11345928 | 7328 | 0 | 0 | 472 | 472 |
+| Indented | On | 9692304 | 7384 | 0 | 0 | 472 | 472 |
 
 ## What is timed
 
@@ -65,28 +55,4 @@ Managed bytes per catalog exclude the 50 MB destination. The declaration and nam
 
 ## Reproduction
 
-Run from the root of a clean checkout with the SDK in [global.json](../global.json). BenchmarkDotNet must find just one copy of the benchmark project in the solution tree.
-
-```sh
-dotnet restore FastXml.slnx --locked-mode --configfile NuGet.Config
-dotnet run -c Release --no-restore --project benchmarks/FastXml.Benchmarks -- --filter '*BookCatalogBenchmarks*' --job Short --iterationCount 5 --invocationCount 2 --unrollFactor 1 --memory --exporters json --artifacts artifacts/after-book
-```
-
-The reports are in `artifacts/after-book/results/`. Expect 40 completed cases. Each case logs its verified book count and byte length. For a correctness check alone, replace the options after the filter pattern with `--job Dry`.
-
-Measured on 2026-12-23 from commit `4c5be7a` with BenchmarkDotNet 0.15.8, .NET SDK 10.0.402, .NET 10.0.13 x64 RyuJIT, concurrent workstation GC, Windows 11 and an Intel Core i9-12900K. Each case used one launch, three warmup iterations and five measurement iterations with two documents per iteration. The CSV reports BenchmarkDotNet's retained sample count, standard deviation and half-width of its 99.9% confidence interval. Relative time is the ratio of means to `DotNet` for the same settings. Throughput uses the actual output size divided by the unrounded mean time.
-
-## Longer iteration check
-
-BenchmarkDotNet flagged minimum iterations of 86–91 ms for `FastUtf8Trusted`, below its recommended 100 ms. The main table keeps the same two-document procedure for all methods. A separate run used `--filter '*BookCatalogBenchmarks.FastUtf8Trusted*'` and `--invocationCount 4` with the other settings unchanged.
-
-| Layout | Declaration | Mean (ms) | Error (ms) | Standard deviation (ms) | Retained iterations |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Compact | Off | 51.73 | 26.85 | 6.97 | 5 |
-| Compact | On | 49.60 | 22.41 | 5.82 | 5 |
-| Indented | Off | 46.49 | 9.28 | 1.44 | 4 |
-| Indented | On | 43.30 | 1.61 | 0.25 | 4 |
-
-The compact mean without a declaration moved from 44.53 to 51.73 ms and had a much wider confidence interval on repeat. The benefit of skipping checks depends on workload and run conditions. Avoid treating the point estimates as a fixed speedup.
-
-These short runs measure repeated, ASCII-only book data in memory. Payloads with escaping, Unicode or stream backpressure can behave differently. See the [synthetic writer cases](writer-benchmarks.md) and [offline Samplelib results](samplelib-benchmarks.md) for other input shapes.
+See the [measurement record and commands](performance.md#reproduction), [case statistics](book-catalog-benchmarks.csv) and [raw iterations](benchmark-iterations.csv). Each case used three launches, five warmup iterations and twelve measured iterations per launch. Compare timings within one layout and declaration setting.
