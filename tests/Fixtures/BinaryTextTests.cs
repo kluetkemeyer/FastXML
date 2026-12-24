@@ -18,7 +18,7 @@ public sealed class BinaryTextTests
         Assert.Equal(bytes, copy.Data);
     }
 
-    /// <summary>Binary text decodes to the original bytes without a member wrapper.</summary>
+    /// <summary>Matches XmlSerializer when empty Base64 produces no text node.</summary>
     [Theory]
     [InlineData(false, "AP8Q+w==")]
     [InlineData(true, "")]
@@ -26,21 +26,25 @@ public sealed class BinaryTextTests
     {
         byte[] bytes = empty ? [] : [0, 255, 16, 251];
         var model = new BinaryText { Data = bytes };
-        var copy = BinaryFixture.CrossRead(model, $"<BinaryText>{encoded}</BinaryText>");
+        string xml = $"<BinaryText>{encoded}</BinaryText>";
+        var expected = BinaryReference.Read<BinaryText>(xml).Data;
+        Assert.Equal(empty ? null : bytes, expected);
+        var copy = BinaryFixture.CrossRead(model, xml);
         using var output = new MemoryStream();
         BinarySerializer.Serialize(output, model);
         output.Position = 0;
-        Assert.Equal(bytes, BinarySerializer.Deserialize<BinaryText>(output).Data);
-        Assert.Equal(bytes, copy.Data);
+        Assert.Equal(expected, BinarySerializer.Deserialize<BinaryText>(output).Data);
+        Assert.Equal(expected, copy.Data);
     }
 
-    /// <summary>The framework sees no text node in either spelling of an empty root.</summary>
+    /// <summary>Both readers leave the property unset for either spelling of an empty root.</summary>
     [Theory]
     [InlineData("<BinaryText/>")]
     [InlineData("<BinaryText></BinaryText>")]
-    public void FrameworkLeavesMissingTextUnset(string xml)
+    public void MissingTextLeavesBinaryDataUnset(string xml)
     {
         Assert.Null(BinaryReference.Read<BinaryText>(xml).Data);
+        Assert.Null(BinaryFixture.Decode<BinaryText>(xml).Data);
     }
 
     /// <summary>Only a missing element preserves the initializer.</summary>
