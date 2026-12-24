@@ -19,6 +19,8 @@ pwsh ./eng/guard.ps1 Staged
 
 Stage files explicitly with `git add -- <paths>`. Commit with an imperative Conventional Commit subject, e.g. `test: cover mismatched end tags`. Push the topic branch with `git push -u origin HEAD` and open a PR against main. If main moves, merge origin/main into the branch and rerun checks. Never include machine paths, private e-mail addresses or real payloads in metadata or logs.
 
+CI runs on pull requests targeting main and on pushes to main. For checks on a topic branch, open a draft PR or run CI manually from the Actions tab.
+
 Main requires a current branch, resolved conversations and successful **Secret scan**, **Verify (ubuntu-latest)** and **Verify (windows-latest)** checks. Request independent review when available, especially for pooled memory, generated code, dependencies and workflow permissions. Solo maintenance allows zero mandatory approvals. Prefer squash merge with a valid subject, then remove the topic branch.
 
 ## C# conventions
