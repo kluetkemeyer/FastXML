@@ -4,6 +4,7 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Fixtures/BinaryTextTests.cs" Link="Serialization/BinaryTextTests.cs" />
     <Compile Include="../Fixtures/CombinedCollectionTests.cs" Link="Serialization/CombinedCollectionTests.cs" />
     <Compile Include="../Fixtures/CombinedModelTests.cs" Link="Serialization/CombinedModelTests.cs" />
     <Compile Include="../Fixtures/InvalidScalarTests.cs" Link="Serialization/InvalidScalarTests.cs" />
