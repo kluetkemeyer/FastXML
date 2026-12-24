@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="550" viewBox="0 0 1000 550" role="img" aria-labelledby="title description">
+<title id="title">Time relative to .NET XmlSerializer</title><desc id="description">Mean time per document   ·   Dashed line = .NET (1.00×)   ·   Shorter is faster   ·   Reused stream. See adjacent tables for exact times.</desc>
+<style>text{font-family:Segoe UI,Arial,sans-serif;font-size:16px;fill:#162c45}.strong{font-weight:700}.heading{font-size:25px;font-weight:700}.note{fill:#445b71}</style>
+<rect width="100%" height="100%" fill="#ffffff" rx="14"/>
+<text x="24" y="36" class="heading">Time relative to .NET XmlSerializer</text>
+<text x="24" y="64" class="note">Mean time per document   ·   Dashed line = .NET (1.00×)   ·   Shorter is faster   ·   Reused stream</text>
+<rect x="25" y="85" width="16.00" height="16" rx="3" fill="#14665a"/>
+<text x="50" y="99" class="strong">Static</text>
+<rect x="270" y="85" width="16.00" height="16" rx="3" fill="#3856b5"/>
+<text x="295" y="99" class="strong">Runtime generated</text>
+<text x="195" y="136" class="strong">Write</text>
+<text x="600" y="136" class="strong">Read</text>
+<rect x="12" y="149" width="976.00" height="76" rx="3" fill="#f1f5fa"/>
+<text x="24" y="192" class="strong">Book</text>
+<rect x="195" y="162" width="64.95" height="18" rx="3" fill="#14665a"/>
+<text x="267" y="177" class="">0.36×</text>
+<rect x="195" y="189" width="89.07" height="18" rx="3" fill="#3856b5"/>
+<text x="291" y="204" class="">0.49×</text>
+<path d="M 376.81818181818187 152 v 70" stroke="#162c45" stroke-width="2" stroke-dasharray="4 3"/>
+<rect x="600" y="162" width="120.79" height="18" rx="3" fill="#14665a"/>
+<text x="728" y="177" class="">0.66×</text>
+<rect x="600" y="189" width="136.79" height="18" rx="3" fill="#3856b5"/>
+<text x="744" y="204" class="">0.75×</text>
+<path d="M 781.8181818181819 152 v 70" stroke="#162c45" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="24" y="268" class="strong">Shelf × 8</text>
+<rect x="195" y="238" width="110.88" height="18" rx="3" fill="#14665a"/>
+<text x="313" y="253" class="">0.61×</text>
+<rect x="195" y="265" width="172.56" height="18" rx="3" fill="#3856b5"/>
+<text x="375" y="280" class="">0.95×</text>
+<path d="M 376.81818181818187 228 v 70" stroke="#162c45" stroke-width="2" stroke-dasharray="4 3"/>
+<rect x="600" y="238" width="177.43" height="18" rx="3" fill="#14665a"/>
+<text x="784" y="253" class="">0.98×</text>
+<rect x="600" y="265" width="219.24" height="18" rx="3" fill="#3856b5"/>
+<text x="826" y="280" class="">1.21×</text>
+<path d="M 781.8181818181819 228 v 70" stroke="#162c45" stroke-width="2" stroke-dasharray="4 3"/>
+<rect x="12" y="301" width="976.00" height="76" rx="3" fill="#f1f5fa"/>
+<text x="24" y="344" class="strong">512 · ASCII</text>
+<rect x="195" y="314" width="102.52" height="18" rx="3" fill="#14665a"/>
+<text x="305" y="329" class="">0.56×</text>
+<rect x="195" y="341" width="175.99" height="18" rx="3" fill="#3856b5"/>
+<text x="378" y="356" class="">0.97×</text>
+<path d="M 376.81818181818187 304 v 70" stroke="#162c45" stroke-width="2" stroke-dasharray="4 3"/>
+<rect x="600" y="314" width="218.35" height="18" rx="3" fill="#14665a"/>
+<text x="825" y="329" class="">1.20×</text>
+<rect x="600" y="341" width="273.08" height="18" rx="3" fill="#3856b5"/>
+<text x="880" y="356" class="">1.50×</text>
+<path d="M 781.8181818181819 304 v 70" stroke="#162c45" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="24" y="420" class="strong">512 · Unicode</text>
+<rect x="195" y="390" width="118.47" height="18" rx="3" fill="#14665a"/>
+<text x="320" y="405" class="">0.65×</text>
+<rect x="195" y="417" width="191.08" height="18" rx="3" fill="#3856b5"/>
+<text x="393" y="432" class="">1.05×</text>
+<path d="M 376.81818181818187 380 v 70" stroke="#162c45" stroke-width="2" stroke-dasharray="4 3"/>
+<rect x="600" y="390" width="217.41" height="18" rx="3" fill="#14665a"/>
+<text x="824" y="405" class="">1.20×</text>
+<rect x="600" y="417" width="270.64" height="18" rx="3" fill="#3856b5"/>
+<text x="878" y="432" class="">1.49×</text>
+<path d="M 781.8181818181819 380 v 70" stroke="#162c45" stroke-width="2" stroke-dasharray="4 3"/>
+<rect x="12" y="453" width="976.00" height="76" rx="3" fill="#f1f5fa"/>
+<text x="24" y="496" class="strong">512 · Escaped</text>
+<rect x="195" y="466" width="130.79" height="18" rx="3" fill="#14665a"/>
+<text x="333" y="481" class="">0.72×</text>
+<rect x="195" y="493" width="207.78" height="18" rx="3" fill="#3856b5"/>
+<text x="410" y="508" class="">1.14×</text>
+<path d="M 376.81818181818187 456 v 70" stroke="#162c45" stroke-width="2" stroke-dasharray="4 3"/>
+<rect x="600" y="466" width="211.17" height="18" rx="3" fill="#14665a"/>
+<text x="818" y="481" class="">1.16×</text>
+<rect x="600" y="493" width="264.97" height="18" rx="3" fill="#3856b5"/>
+<text x="872" y="508" class="">1.46×</text>
+<path d="M 781.8181818181819 456 v 70" stroke="#162c45" stroke-width="2" stroke-dasharray="4 3"/>
+</svg>

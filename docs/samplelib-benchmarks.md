@@ -2,9 +2,9 @@
 
 The [local Samplelib corpus](../benchmarks/Samplelib/README.md) exercises the writers with real XML file formats and synthetic data. The [full results](samplelib-benchmarks.csv) cover 792 cases across 22 documents. Each document runs through nine writer paths with indentation and the XML declaration independently enabled and disabled.
 
-Pre-encoded FastXml with name checks took less time than `System.Xml.XmlWriter` in all 20 large-file configurations in this run. For compact 30 MB output without a declaration, the median fell from 93.04 ms with name validation to 66.89 ms with prevalidated names. The framework writer took 106.75 ms. With string input FastXml took 126.60 ms and 114.42 ms respectively, so the input representation matters. Converting strings to UTF-8 ahead of time is outside this measurement.
+Each value is the median of seven independent process medians. The CSV includes all seven times per case and the observed range. Compare the same input form across writers. UTF-8 preparation happens outside the measured region.
 
-See the [runtime charts](writer-comparison.md) for a comparison with the previous implementation. Use the string results for applications that already hold strings.
+See the [runtime charts](writer-comparison.md) and [full measurement record](performance.md#reproduction).
 
 ## Reproduce locally
 
@@ -24,41 +24,41 @@ The optional `--check` run validates the entire matrix without timing. The measu
 Median milliseconds per document without the XML declaration. Each FastXml cell shows **names checked / names trusted**. Both Safe columns enable structural checks. Input sizes use the Samplelib labels. The CSV records output bytes and both declaration settings.
 
 | Input | Layout | .NET | Strings | UTF-8 | Safe strings | Safe UTF-8 |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| 5 MB | Compact | 18.01 | 21.64 / 18.95 | 15.60 / 11.16 | 29.36 / 27.27 | 19.70 / 15.08 |
-| 5 MB | Indented | 23.04 | 24.32 / 20.72 | 18.66 / 13.80 | 31.64 / 29.15 | 22.56 / 17.78 |
-| 10 MB | Compact | 39.10 | 43.88 / 41.07 | 31.59 / 22.89 | 61.21 / 56.56 | 40.77 / 30.94 |
-| 10 MB | Indented | 45.90 | 49.03 / 41.90 | 37.23 / 27.38 | 64.80 / 60.32 | 44.74 / 35.38 |
-| 15 MB | Compact | 53.85 | 64.03 / 57.82 | 48.47 / 33.64 | 89.65 / 81.99 | 62.81 / 45.41 |
-| 15 MB | Indented | 68.70 | 70.85 / 62.22 | 56.23 / 40.72 | 93.81 / 87.63 | 67.22 / 52.90 |
-| 20 MB | Compact | 76.00 | 84.80 / 76.90 | 62.28 / 46.23 | 115.60 / 111.15 | 79.10 / 61.29 |
-| 20 MB | Indented | 92.04 | 96.78 / 82.20 | 74.20 / 55.34 | 126.26 / 116.47 | 92.02 / 70.50 |
-| 30 MB | Compact | 106.75 | 126.60 / 114.42 | 93.04 / 66.89 | 173.03 / 163.95 | 117.90 / 90.02 |
-| 30 MB | Indented | 135.00 | 141.05 / 122.35 | 111.21 / 82.46 | 184.59 / 176.66 | 132.76 / 104.54 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5 MB | Compact | 18.33 | 21.50 / 18.97 | 14.46 / 11.35 | 29.26 / 27.67 | 18.89 / 16.24 |
+| 5 MB | Indented | 21.23 | 24.51 / 20.62 | 16.93 / 13.63 | 31.89 / 29.68 | 21.84 / 18.39 |
+| 10 MB | Compact | 36.22 | 43.47 / 38.25 | 29.96 / 21.97 | 60.32 / 56.55 | 36.92 / 32.68 |
+| 10 MB | Indented | 42.35 | 49.12 / 40.16 | 34.25 / 27.72 | 64.54 / 60.56 | 41.47 / 36.87 |
+| 15 MB | Compact | 54.96 | 64.81 / 57.08 | 44.31 / 33.40 | 88.68 / 84.43 | 55.05 / 49.36 |
+| 15 MB | Indented | 63.51 | 73.40 / 60.40 | 52.70 / 40.94 | 97.78 / 89.41 | 62.45 / 54.72 |
+| 20 MB | Compact | 73.00 | 87.06 / 77.36 | 58.43 / 44.62 | 116.12 / 111.36 | 73.72 / 65.34 |
+| 20 MB | Indented | 84.17 | 98.98 / 82.09 | 67.53 / 56.77 | 126.75 / 119.43 | 84.05 / 72.13 |
+| 30 MB | Compact | 107.42 | 129.50 / 116.16 | 87.23 / 66.55 | 172.48 / 168.30 | 110.72 / 97.71 |
+| 30 MB | Indented | 129.82 | 140.52 / 120.45 | 102.00 / 84.23 | 193.34 / 175.96 | 121.90 / 108.73 |
 
 ## Other files
 
-Median microseconds per compact document without a declaration. Each FastXml cell again shows **names checked / names trusted**.
+Microseconds per compact document without a declaration. Each pair shows checked and trusted names.
 
-| Input | .NET | Strings | UTF-8 | Safe strings | Safe UTF-8 |
+| File | .NET | Strings | UTF-8 | Safe strings | Safe UTF-8 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `sample-bom.xml` | 6.888 | 2.846 / 2.301 | 2.737 / 2.133 | 3.207 / 2.780 | 2.987 / 2.555 |
-| `sample-latin1.xml` | 7.646 | 9.033 / 6.165 | 6.381 / 3.087 | 10.168 / 7.758 | 7.098 / 4.064 |
-| `sample-soap-request.xml` | 8.818 | 3.222 / 0.722 | 3.790 / 0.422 | 4.693 / 2.054 | 4.427 / 1.079 |
-| `sample-soap-response.xml` | 8.903 | 3.499 / 1.655 | 3.937 / 1.037 | 4.303 / 1.750 | 8.018 / 1.046 |
-| `sample-empty-elements.xml` | 2.554 | 1.999 / 1.413 | 1.573 / 0.805 | 3.577 / 2.906 | 2.572 / 1.851 |
-| `sample-invalid-schema.xml` | 2.431 | 1.511 / 1.373 | 1.097 / 0.705 | 2.190 / 2.483 | 1.522 / 1.135 |
-| `sample-simple.xml` | 2.499 | 2.033 / 1.886 | 1.498 / 1.055 | 2.937 / 2.810 | 1.982 / 1.526 |
-| `sample-soap-fault.xml` | 1.982 | 1.152 / 0.903 | 0.917 / 0.510 | 1.730 / 1.468 | 1.247 / 0.862 |
-| `sample-utf16.xml` | 1.767 | 1.106 / 1.011 | 0.860 / 0.647 | 1.692 / 1.556 | 1.202 / 0.988 |
-| `sample-with-schema.xml` | 2.787 | 1.848 / 1.673 | 1.380 / 1.008 | 2.669 / 2.480 | 1.850 / 1.408 |
-| `sample-entities.xml` | 1.998 | 1.815 / 1.595 | 1.503 / 1.192 | 2.320 / 2.082 | 1.790 / 1.498 |
-| `sample-namespaces.xml` | 2.971 | 1.883 / 1.577 | 1.416 / 0.891 | 2.655 / 2.937 | 1.921 / 1.463 |
-| `sample-cdata.xml` | 6.911 | 2.560 / 2.337 | 2.147 / 1.782 | 3.299 / 3.148 | 2.548 / 2.289 |
-| `sample-mixed-content.xml` | 2.894 | 3.098 / 2.919 | 2.510 / 2.135 | 4.027 / 3.739 | 2.868 / 2.499 |
-| `sample.xsd` | 3.472 | 2.640 / 2.209 | 1.933 / 1.121 | 3.890 / 3.513 | 2.586 / 1.823 |
-| `sample-utf8.xml` | 5.249 | 5.142 / 4.483 | 3.762 / 2.901 | 6.829 / 6.313 | 4.717 / 3.783 |
-| `sample-deep-nested.xml` | 42.011 | 24.330 / 21.284 | 17.188 / 11.842 | 35.807 / 33.647 | 23.209 / 18.998 |
+| `sample-bom.xml` | 6.619 | 2.765 / 2.232 | 2.729 / 2.144 | 3.252 / 2.738 | 3.038 / 2.689 |
+| `sample-cdata.xml` | 6.825 | 2.527 / 2.244 | 1.967 / 1.671 | 3.241 / 2.979 | 2.496 / 2.217 |
+| `sample-deep-nested.xml` | 39.354 | 22.975 / 20.400 | 16.021 / 11.614 | 34.509 / 32.830 | 22.589 / 20.204 |
+| `sample-empty-elements.xml` | 9.883 | 2.102 / 1.374 | 1.508 / 0.788 | 3.353 / 2.728 | 2.226 / 1.834 |
+| `sample-entities.xml` | 1.923 | 1.900 / 1.564 | 1.399 / 1.172 | 2.333 / 2.111 | 1.740 / 1.500 |
+| `sample-invalid-schema.xml` | 2.321 | 1.506 / 1.256 | 1.063 / 0.727 | 2.248 / 1.937 | 1.488 / 1.148 |
+| `sample-latin1.xml` | 7.755 | 10.811 / 6.123 | 7.778 / 5.129 | 16.977 / 8.088 | 10.760 / 5.364 |
+| `sample-mixed-content.xml` | 2.780 | 3.357 / 2.936 | 2.416 / 2.115 | 3.965 / 3.960 | 2.899 / 2.539 |
+| `sample-namespaces.xml` | 3.039 | 1.988 / 1.524 | 1.492 / 0.887 | 2.802 / 2.394 | 1.924 / 1.350 |
+| `sample-simple.xml` | 2.539 | 2.139 / 2.860 | 1.454 / 1.356 | 3.214 / 4.573 | 2.974 / 2.825 |
+| `sample-soap-fault.xml` | 2.197 | 1.525 / 0.932 | 1.038 / 0.539 | 2.048 / 1.489 | 1.431 / 0.913 |
+| `sample-soap-request.xml` | 8.495 | 2.153 / 0.794 | 1.464 / 0.520 | 3.285 / 1.468 | 2.102 / 0.816 |
+| `sample-soap-response.xml` | 8.807 | 1.660 / 1.047 | 1.276 / 0.705 | 3.799 / 1.752 | 2.567 / 1.109 |
+| `sample-utf16.xml` | 1.750 | 1.153 / 0.962 | 0.797 / 0.657 | 1.627 / 1.557 | 1.180 / 0.986 |
+| `sample-utf8.xml` | 5.643 | 5.317 / 4.371 | 3.566 / 2.874 | 6.910 / 6.187 | 4.516 / 4.028 |
+| `sample-with-schema.xml` | 2.841 | 2.395 / 1.688 | 1.619 / 0.904 | 3.486 / 2.397 | 1.892 / 1.432 |
+| `sample.xsd` | 3.777 | 2.695 / 2.252 | 1.988 / 1.140 | 4.068 / 3.412 | 2.664 / 1.823 |
 
 ## What is compared
 
@@ -70,9 +70,9 @@ The writers regenerate the parsed events as UTF-8 without a BOM. Empty tags are 
 
 ## How to read the measurements
 
-Measured on 2026-12-23 at `4c5be7a` with .NET 10.0.13, SDK 10.0.402, Windows 11 x64 and an Intel Core i9-12900K. The [synthetic BenchmarkDotNet suite](writer-benchmarks.md) runs separately. The corpus uses an opt-in, single-process loop to reuse the prepared document across 36 cases and keep large files out of the default benchmark run.
+Measured on 2026-12-24 using product sources at `e13fcbc`, .NET 10.0.13, SDK 10.0.402, Windows 11 x64 and an Intel Core i9-12900K. The [synthetic BenchmarkDotNet suite](writer-benchmarks.md) runs separately. The corpus uses an opt-in, single-process loop to reuse the prepared document across 36 cases and keep large files out of the default benchmark run.
 
 - Each timed operation resets a reused memory stream, constructs the writer, replays all events, finishes the document and disposes the writer. FastXml gets a 4096-byte stack buffer. The framework writer uses reusable settings. Indentation uses two spaces and LF.
-- Validation and one warmup batch precede five measured batches. The batch size is 256 KiB divided by the output length, rounded down and limited to 1–512 documents. The CSV reports the median of the five per-document averages in microseconds. Throughput divides output MiB by that median in seconds.
-- Managed bytes per document use the current thread's allocation counter averaged over all five batches. All four FastXml paths with SafeWrite off measured 0 B across this corpus. SafeWrite used 472 B on the large record sets. Parsing, preparing the operations, growing the stream and verifying output consume additional memory outside the timed section.
+- Validation and one warmup batch precede five measured batches. The batch size is 256 KiB divided by the output length, rounded down and limited to 1–512 documents. Each process reports the median of five per-document averages in microseconds. Repeat the command seven times and take the median across processes for time and allocation. Throughput divides output MiB by that median in seconds.
+- Managed bytes per document use the current thread's allocation counter averaged over all five batches. Parsing, preparing the operations, growing the stream and verifying output consume additional memory outside the timed section.
 - These are exploratory measurements. Fixed case order, runtime warmup, garbage collection and host load can affect results, especially on tiny inputs. Repeat on the deployment hardware before choosing a writer.

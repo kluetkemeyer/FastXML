@@ -7,6 +7,7 @@
     <Compile Include="../../tests/Fixtures/DispatchProbeSerializer.cs" Link="DispatchProbeSerializer.cs" />
     <Compile Include="../../tests/Fixtures/Book.cs" Link="Book.cs" />
     <Compile Include="../../tests/FastXml.Dynamic.Tests/Fixtures/Book.cs" Link="RuntimeBook.cs" />
+    <Compile Include="../../tests/FastXml.Dynamic.Tests/Fixtures/BookShelf.cs" Link="RuntimeBookShelf.cs" />
     <Compile Include="../../tests/Fixtures/BookShelf.cs" Link="BookShelf.cs" />
     <ProjectReference Include="../../src/FastXml.SourceGenerator/FastXml.SourceGenerator.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />

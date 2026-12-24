@@ -11,7 +11,7 @@ The foundation contains tooling and specifications only. Each future item needs 
 | 05 · Static generation | 02, 04 | Explicit registration, generated read/write round trips, unknown-type rejection, native smoke execution with no dynamic reference. |
 | 06 · Runtime generation | 02, 04 | Per-type generated readers and writers, differential results and isolated cold cost. |
 | 07 · Dynamic facade | 05, 06 | Registration precedence, contention tests, warm cache reuse and documented failure policy. |
-| 08 · Performance report | 03, 07 | Reproducible .NET comparison, static JIT vs AOT timing, allocations and deployment sizes. |
+| 08 · [Performance report](performance.md) | 03, 07 | Reproducible .NET comparison, static JIT vs AOT timing, allocations and deployment sizes. |
 | 09 · Package readiness | 08 | Approved package split, public API baseline, source navigation, consumer install tests, versioning and separate release approval. |
 
 For a new item, use the GitHub work-item template. Link its PR, record decisions in the design, and update completion evidence only when the checks have actually run.

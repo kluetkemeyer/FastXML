@@ -1,0 +1,869 @@
+Round,Path,Phase,Model,Operation,NsPerOp,BytesPerOp
+1,JIT,Startup,,launch,877740200,
+1,JIT,Warm,Book,pair,12512.54,2964.21
+1,JIT,Warm,BookShelf,pair,12130.59,4769.70
+1,JIT,Extended,Book,pair,4527.05,3018.59
+1,JIT,Extended,BookShelf,pair,12298.18,4766.39
+1,Native AOT,Startup,,launch,76468300,
+1,Native AOT,Warm,Book,pair,3964.39,2944.00
+1,Native AOT,Warm,BookShelf,pair,11338.13,4766.39
+1,Native AOT,Extended,Book,pair,5946.80,2944.00
+1,Native AOT,Extended,BookShelf,pair,9862.04,4766.39
+1,framework,First,Book,read,57979900,326064
+1,framework,Warmup,Book,read,8770,4440
+1,framework,Warm,Book,read,8120,4440
+1,framework,First,Book,write,51141800,331560
+1,framework,Warmup,Book,write,6510,7888
+1,framework,Warm,Book,write,3415,7888
+1,static,First,Book,read,19695000,14200
+1,static,Warmup,Book,read,6934,2960
+1,static,Warm,Book,read,8056,2970
+1,static,First,Book,write,16765700,560
+1,static,Warmup,Book,write,3690,0
+1,static,Warm,Book,write,2609,0
+1,runtime,First,Book,read,83473600,149104
+1,runtime,Warmup,Book,read,8330,2960
+1,runtime,Warm,Book,read,9643,2960
+1,runtime,First,Book,write,83476000,135288
+1,runtime,Warmup,Book,write,4787,0
+1,runtime,Warm,Book,write,3408,0
+2,Native AOT,Startup,,launch,19677600,
+2,Native AOT,Warm,Book,pair,3433.92,2944.00
+2,Native AOT,Warm,BookShelf,pair,9708.75,4766.39
+2,Native AOT,Extended,Book,pair,3916.86,2944.00
+2,Native AOT,Extended,BookShelf,pair,9662.89,4766.39
+2,JIT,Startup,,launch,104291700,
+2,JIT,Warm,Book,pair,11929.27,2951.16
+2,JIT,Warm,BookShelf,pair,8161.73,4772.47
+2,JIT,Extended,Book,pair,2637.72,3018.61
+2,JIT,Extended,BookShelf,pair,6959.11,4766.39
+2,runtime,First,Book,write,87487200,135288
+2,runtime,Warmup,Book,write,4895,0
+2,runtime,Warm,Book,write,2641,0
+2,runtime,First,Book,read,85340300,149104
+2,runtime,Warmup,Book,read,8321,2960
+2,runtime,Warm,Book,read,9311,2960
+2,static,First,Book,write,18361800,560
+2,static,Warmup,Book,write,3928,0
+2,static,Warm,Book,write,2506,0
+2,static,First,Book,read,17932600,14200
+2,static,Warmup,Book,read,6727,2960
+2,static,Warm,Book,read,8358,2960
+2,framework,First,Book,write,50708700,331560
+2,framework,Warmup,Book,write,6109,7888
+2,framework,Warm,Book,write,2815,7888
+2,framework,First,Book,read,55020900,326064
+2,framework,Warmup,Book,read,8813,4440
+2,framework,Warm,Book,read,8377,4440
+3,JIT,Startup,,launch,94493000,
+3,JIT,Warm,Book,pair,11703.31,2948.51
+3,JIT,Warm,BookShelf,pair,9151.96,4772.55
+3,JIT,Extended,Book,pair,2623.37,3018.60
+3,JIT,Extended,BookShelf,pair,6847.08,4766.39
+3,Native AOT,Startup,,launch,18773900,
+3,Native AOT,Warm,Book,pair,3442.32,2944.00
+3,Native AOT,Warm,BookShelf,pair,10043.55,4766.39
+3,Native AOT,Extended,Book,pair,3445.36,2944.00
+3,Native AOT,Extended,BookShelf,pair,10302.32,4766.39
+3,framework,First,Book,read,55510400,326064
+3,framework,Warmup,Book,read,9043,4440
+3,framework,Warm,Book,read,7937,4440
+3,framework,First,Book,write,53539300,331560
+3,framework,Warmup,Book,write,6347,7888
+3,framework,Warm,Book,write,3329,7888
+3,static,First,Book,read,18248500,14200
+3,static,Warmup,Book,read,6681,2960
+3,static,Warm,Book,read,8051,2960
+3,static,First,Book,write,17198000,560
+3,static,Warmup,Book,write,3685,0
+3,static,Warm,Book,write,2615,0
+3,runtime,First,Book,read,92358000,149104
+3,runtime,Warmup,Book,read,8440,2960
+3,runtime,Warm,Book,read,10254,2960
+3,runtime,First,Book,write,90451000,135288
+3,runtime,Warmup,Book,write,4789,0
+3,runtime,Warm,Book,write,3061,0
+4,Native AOT,Startup,,launch,20253800,
+4,Native AOT,Warm,Book,pair,5186.23,2944.00
+4,Native AOT,Warm,BookShelf,pair,10982.64,4766.39
+4,Native AOT,Extended,Book,pair,3703.39,2944.00
+4,Native AOT,Extended,BookShelf,pair,9946.18,4766.39
+4,JIT,Startup,,launch,91795900,
+4,JIT,Warm,Book,pair,10858.63,2949.20
+4,JIT,Warm,BookShelf,pair,8351.39,4772.77
+4,JIT,Extended,Book,pair,2580.54,3018.63
+4,JIT,Extended,BookShelf,pair,6758.12,4766.39
+4,runtime,First,Book,write,85388300,135288
+4,runtime,Warmup,Book,write,4741,0
+4,runtime,Warm,Book,write,2791,0
+4,runtime,First,Book,read,88280400,149104
+4,runtime,Warmup,Book,read,8446,2960
+4,runtime,Warm,Book,read,9584,2960
+4,static,First,Book,write,17313500,560
+4,static,Warmup,Book,write,3690,0
+4,static,Warm,Book,write,2750,0
+4,static,First,Book,read,17401100,20392
+4,static,Warmup,Book,read,6656,2960
+4,static,Warm,Book,read,7955,2960
+4,framework,First,Book,write,50562100,331560
+4,framework,Warmup,Book,write,6218,7888
+4,framework,Warm,Book,write,3143,7888
+4,framework,First,Book,read,56024100,326064
+4,framework,Warmup,Book,read,9507,4440
+4,framework,Warm,Book,read,7739,4440
+5,JIT,Startup,,launch,92245200,
+5,JIT,Warm,Book,pair,11194.50,2944.00
+5,JIT,Warm,BookShelf,pair,9061.75,4766.39
+5,JIT,Extended,Book,pair,2496.72,3018.62
+5,JIT,Extended,BookShelf,pair,6769.44,4766.39
+5,Native AOT,Startup,,launch,18373600,
+5,Native AOT,Warm,Book,pair,3483.12,2944.00
+5,Native AOT,Warm,BookShelf,pair,9703.45,4766.39
+5,Native AOT,Extended,Book,pair,3411.07,2944.00
+5,Native AOT,Extended,BookShelf,pair,9823.60,4766.39
+5,framework,First,Book,read,56070100,326064
+5,framework,Warmup,Book,read,9252,4440
+5,framework,Warm,Book,read,7819,4440
+5,framework,First,Book,write,51838700,331560
+5,framework,Warmup,Book,write,6229,7888
+5,framework,Warm,Book,write,2717,7888
+5,static,First,Book,read,18173100,20392
+5,static,Warmup,Book,read,6588,2960
+5,static,Warm,Book,read,8036,2960
+5,static,First,Book,write,17438200,6752
+5,static,Warmup,Book,write,3718,0
+5,static,Warm,Book,write,2536,0
+5,runtime,First,Book,read,86891800,149104
+5,runtime,Warmup,Book,read,8576,2960
+5,runtime,Warm,Book,read,9878,2960
+5,runtime,First,Book,write,84427900,135288
+5,runtime,Warmup,Book,write,4949,0
+5,runtime,Warm,Book,write,3922,0
+6,Native AOT,Startup,,launch,20342300,
+6,Native AOT,Warm,Book,pair,3409.22,2944.00
+6,Native AOT,Warm,BookShelf,pair,9833.04,4766.39
+6,Native AOT,Extended,Book,pair,3400.79,2944.00
+6,Native AOT,Extended,BookShelf,pair,9672.13,4766.39
+6,JIT,Startup,,launch,91146600,
+6,JIT,Warm,Book,pair,11569.99,2944.00
+6,JIT,Warm,BookShelf,pair,9415.63,4766.39
+6,JIT,Extended,Book,pair,2575.63,3018.59
+6,JIT,Extended,BookShelf,pair,6728.16,4766.39
+6,runtime,First,Book,write,83247000,135288
+6,runtime,Warmup,Book,write,4704,0
+6,runtime,Warm,Book,write,3438,0
+6,runtime,First,Book,read,93229000,149104
+6,runtime,Warmup,Book,read,8994,2960
+6,runtime,Warm,Book,read,10213,2960
+6,static,First,Book,write,17679300,6752
+6,static,Warmup,Book,write,3623,0
+6,static,Warm,Book,write,2902,0
+6,static,First,Book,read,18403800,20392
+6,static,Warmup,Book,read,6581,2960
+6,static,Warm,Book,read,8029,2960
+6,framework,First,Book,write,50708200,331560
+6,framework,Warmup,Book,write,6142,7888
+6,framework,Warm,Book,write,2899,7888
+6,framework,First,Book,read,56213200,326064
+6,framework,Warmup,Book,read,8863,4440
+6,framework,Warm,Book,read,8420,4440
+7,JIT,Startup,,launch,87422000,
+7,JIT,Warm,Book,pair,12000.06,2952.86
+7,JIT,Warm,BookShelf,pair,9047.66,4770.57
+7,JIT,Extended,Book,pair,2628.30,3018.59
+7,JIT,Extended,BookShelf,pair,6855.81,4766.39
+7,Native AOT,Startup,,launch,18704900,
+7,Native AOT,Warm,Book,pair,3606.70,2944.00
+7,Native AOT,Warm,BookShelf,pair,9802.45,4766.39
+7,Native AOT,Extended,Book,pair,3464.58,2944.00
+7,Native AOT,Extended,BookShelf,pair,9908.69,4766.39
+7,framework,First,Book,read,57918100,326064
+7,framework,Warmup,Book,read,8883,4440
+7,framework,Warm,Book,read,8649,4440
+7,framework,First,Book,write,50068500,331560
+7,framework,Warmup,Book,write,6646,7888
+7,framework,Warm,Book,write,2978,7888
+7,static,First,Book,read,18886900,20392
+7,static,Warmup,Book,read,6555,2960
+7,static,Warm,Book,read,8307,2960
+7,static,First,Book,write,17076800,560
+7,static,Warmup,Book,write,3742,0
+7,static,Warm,Book,write,2870,0
+7,runtime,First,Book,read,86736500,149104
+7,runtime,Warmup,Book,read,8430,2960
+7,runtime,Warm,Book,read,10060,2960
+7,runtime,First,Book,write,83123800,135288
+7,runtime,Warmup,Book,write,4653,0
+7,runtime,Warm,Book,write,2934,0
+8,Native AOT,Startup,,launch,22636200,
+8,Native AOT,Warm,Book,pair,3521.02,2944.00
+8,Native AOT,Warm,BookShelf,pair,9748.39,4766.39
+8,Native AOT,Extended,Book,pair,3397.54,2944.00
+8,Native AOT,Extended,BookShelf,pair,9895.28,4766.39
+8,JIT,Startup,,launch,95288300,
+8,JIT,Warm,Book,pair,11729.35,2944.00
+8,JIT,Warm,BookShelf,pair,9467.17,4766.39
+8,JIT,Extended,Book,pair,2554.50,3018.59
+8,JIT,Extended,BookShelf,pair,6739.70,4766.39
+8,runtime,First,Book,write,84815700,135288
+8,runtime,Warmup,Book,write,4665,0
+8,runtime,Warm,Book,write,3490,0
+8,runtime,First,Book,read,86230900,149104
+8,runtime,Warmup,Book,read,8261,2960
+8,runtime,Warm,Book,read,9413,2960
+8,static,First,Book,write,17465600,560
+8,static,Warmup,Book,write,3586,0
+8,static,Warm,Book,write,2835,0
+8,static,First,Book,read,17372800,14200
+8,static,Warmup,Book,read,6662,2960
+8,static,Warm,Book,read,7757,2960
+8,framework,First,Book,write,57333200,331560
+8,framework,Warmup,Book,write,6449,7888
+8,framework,Warm,Book,write,3488,7888
+8,framework,First,Book,read,55482300,326064
+8,framework,Warmup,Book,read,8964,4440
+8,framework,Warm,Book,read,8766,4440
+9,JIT,Startup,,launch,89927700,
+9,JIT,Warm,Book,pair,11978.86,2945.04
+9,JIT,Warm,BookShelf,pair,9146.26,4766.39
+9,JIT,Extended,Book,pair,2658.64,3018.55
+9,JIT,Extended,BookShelf,pair,6787.18,4766.39
+9,Native AOT,Startup,,launch,20679100,
+9,Native AOT,Warm,Book,pair,3522.40,2944.00
+9,Native AOT,Warm,BookShelf,pair,9700.13,4766.39
+9,Native AOT,Extended,Book,pair,3544.45,2944.00
+9,Native AOT,Extended,BookShelf,pair,9800.50,4766.39
+9,framework,First,Book,read,54514600,326064
+9,framework,Warmup,Book,read,8784,4440
+9,framework,Warm,Book,read,7770,4440
+9,framework,First,Book,write,51145300,331560
+9,framework,Warmup,Book,write,6121,7888
+9,framework,Warm,Book,write,2944,7888
+9,static,First,Book,read,18029000,20392
+9,static,Warmup,Book,read,7051,2960
+9,static,Warm,Book,read,7865,2960
+9,static,First,Book,write,16706800,560
+9,static,Warmup,Book,write,3956,0
+9,static,Warm,Book,write,2817,0
+9,runtime,First,Book,read,86663100,149104
+9,runtime,Warmup,Book,read,8387,2960
+9,runtime,Warm,Book,read,9826,2960
+9,runtime,First,Book,write,84670600,135288
+9,runtime,Warmup,Book,write,4888,0
+9,runtime,Warm,Book,write,3880,0
+10,Native AOT,Startup,,launch,23860500,
+10,Native AOT,Warm,Book,pair,3513.16,2944.00
+10,Native AOT,Warm,BookShelf,pair,9792.22,4766.39
+10,Native AOT,Extended,Book,pair,3487.43,2944.00
+10,Native AOT,Extended,BookShelf,pair,9842.59,4766.39
+10,JIT,Startup,,launch,90758500,
+10,JIT,Warm,Book,pair,12101.32,2944.00
+10,JIT,Warm,BookShelf,pair,9386.59,4766.39
+10,JIT,Extended,Book,pair,2626.73,3018.61
+10,JIT,Extended,BookShelf,pair,6762.25,4766.39
+10,runtime,First,Book,write,85599700,135288
+10,runtime,Warmup,Book,write,4984,0
+10,runtime,Warm,Book,write,3977,0
+10,runtime,First,Book,read,85277400,149104
+10,runtime,Warmup,Book,read,8407,2960
+10,runtime,Warm,Book,read,9955,2960
+10,static,First,Book,write,16927700,560
+10,static,Warmup,Book,write,3690,0
+10,static,Warm,Book,write,2791,0
+10,static,First,Book,read,18439300,14200
+10,static,Warmup,Book,read,6625,2960
+10,static,Warm,Book,read,8114,2960
+10,framework,First,Book,write,52693600,331560
+10,framework,Warmup,Book,write,6250,7888
+10,framework,Warm,Book,write,3060,7888
+10,framework,First,Book,read,58911800,326064
+10,framework,Warmup,Book,read,8817,4440
+10,framework,Warm,Book,read,8200,4440
+11,JIT,Startup,,launch,97868900,
+11,JIT,Warm,Book,pair,12135.81,2949.66
+11,JIT,Warm,BookShelf,pair,8588.13,4772.89
+11,JIT,Extended,Book,pair,2680.46,3018.55
+11,JIT,Extended,BookShelf,pair,7038.58,4766.39
+11,Native AOT,Startup,,launch,19668100,
+11,Native AOT,Warm,Book,pair,3457.29,2944.00
+11,Native AOT,Warm,BookShelf,pair,9629.38,4766.39
+11,Native AOT,Extended,Book,pair,3471.82,2944.00
+11,Native AOT,Extended,BookShelf,pair,9637.60,4766.39
+11,framework,First,Book,read,55622200,326064
+11,framework,Warmup,Book,read,8729,4440
+11,framework,Warm,Book,read,8708,4440
+11,framework,First,Book,write,52627600,331560
+11,framework,Warmup,Book,write,6125,7888
+11,framework,Warm,Book,write,2984,7888
+11,static,First,Book,read,17939000,14200
+11,static,Warmup,Book,read,6573,2960
+11,static,Warm,Book,read,8313,2960
+11,static,First,Book,write,17288600,6752
+11,static,Warmup,Book,write,3759,0
+11,static,Warm,Book,write,2792,0
+11,runtime,First,Book,read,86771500,149104
+11,runtime,Warmup,Book,read,8292,2960
+11,runtime,Warm,Book,read,9533,2960
+11,runtime,First,Book,write,96158200,135288
+11,runtime,Warmup,Book,write,4856,0
+11,runtime,Warm,Book,write,3812,0
+12,Native AOT,Startup,,launch,24405800,
+12,Native AOT,Warm,Book,pair,3509.20,2944.00
+12,Native AOT,Warm,BookShelf,pair,9627.27,4766.39
+12,Native AOT,Extended,Book,pair,3461.71,2944.00
+12,Native AOT,Extended,BookShelf,pair,9799.30,4766.39
+12,JIT,Startup,,launch,88545300,
+12,JIT,Warm,Book,pair,12184.54,2944.00
+12,JIT,Warm,BookShelf,pair,9822.67,4766.39
+12,JIT,Extended,Book,pair,2606.50,3018.63
+12,JIT,Extended,BookShelf,pair,6841.54,4766.39
+12,runtime,First,Book,write,84938900,135288
+12,runtime,Warmup,Book,write,4793,0
+12,runtime,Warm,Book,write,3472,0
+12,runtime,First,Book,read,85579900,149104
+12,runtime,Warmup,Book,read,8516,2960
+12,runtime,Warm,Book,read,10060,2960
+12,static,First,Book,write,16689000,560
+12,static,Warmup,Book,write,3627,0
+12,static,Warm,Book,write,2800,0
+12,static,First,Book,read,17630000,20392
+12,static,Warmup,Book,read,7068,2960
+12,static,Warm,Book,read,8556,2960
+12,framework,First,Book,write,56161500,331560
+12,framework,Warmup,Book,write,6076,7888
+12,framework,Warm,Book,write,3068,7888
+12,framework,First,Book,read,59212100,326064
+12,framework,Warmup,Book,read,8856,4440
+12,framework,Warm,Book,read,8603,4440
+13,JIT,Startup,,launch,88667400,
+13,JIT,Warm,Book,pair,11888.95,2944.00
+13,JIT,Warm,BookShelf,pair,9642.20,4785.58
+13,JIT,Extended,Book,pair,2594.42,3018.59
+13,JIT,Extended,BookShelf,pair,6895.74,4766.39
+13,Native AOT,Startup,,launch,18245500,
+13,Native AOT,Warm,Book,pair,3409.63,2944.00
+13,Native AOT,Warm,BookShelf,pair,9829.94,4766.39
+13,Native AOT,Extended,Book,pair,3425.14,2944.00
+13,Native AOT,Extended,BookShelf,pair,9621.12,4766.39
+13,framework,First,Book,read,56519200,326064
+13,framework,Warmup,Book,read,8874,4440
+13,framework,Warm,Book,read,8684,4440
+13,framework,First,Book,write,53032400,331560
+13,framework,Warmup,Book,write,6183,7888
+13,framework,Warm,Book,write,2960,7888
+13,static,First,Book,read,18511400,14200
+13,static,Warmup,Book,read,6636,2960
+13,static,Warm,Book,read,7974,2960
+13,static,First,Book,write,16625500,560
+13,static,Warmup,Book,write,3697,0
+13,static,Warm,Book,write,2528,0
+13,runtime,First,Book,read,83205000,149104
+13,runtime,Warmup,Book,read,8357,2960
+13,runtime,Warm,Book,read,9418,2960
+13,runtime,First,Book,write,87324300,135288
+13,runtime,Warmup,Book,write,5034,0
+13,runtime,Warm,Book,write,3931,0
+14,Native AOT,Startup,,launch,18350200,
+14,Native AOT,Warm,Book,pair,3409.09,2944.00
+14,Native AOT,Warm,BookShelf,pair,9619.47,4766.39
+14,Native AOT,Extended,Book,pair,3476.34,2944.00
+14,Native AOT,Extended,BookShelf,pair,9714.30,4766.39
+14,JIT,Startup,,launch,87728900,
+14,JIT,Warm,Book,pair,12024.08,2950.42
+14,JIT,Warm,BookShelf,pair,8765.11,4772.62
+14,JIT,Extended,Book,pair,2730.97,3018.63
+14,JIT,Extended,BookShelf,pair,7145.14,4766.39
+14,runtime,First,Book,write,86083500,135288
+14,runtime,Warmup,Book,write,4876,0
+14,runtime,Warm,Book,write,3897,0
+14,runtime,First,Book,read,88995700,149104
+14,runtime,Warmup,Book,read,8257,2960
+14,runtime,Warm,Book,read,9705,2960
+14,static,First,Book,write,16987800,560
+14,static,Warmup,Book,write,3932,0
+14,static,Warm,Book,write,2884,0
+14,static,First,Book,read,17772600,14200
+14,static,Warmup,Book,read,6715,2960
+14,static,Warm,Book,read,8238,2960
+14,framework,First,Book,write,51568800,331560
+14,framework,Warmup,Book,write,6140,7888
+14,framework,Warm,Book,write,2837,7888
+14,framework,First,Book,read,56904600,326064
+14,framework,Warmup,Book,read,8836,4440
+14,framework,Warm,Book,read,8718,4440
+15,JIT,Startup,,launch,102592100,
+15,JIT,Warm,Book,pair,12175.67,2944.00
+15,JIT,Warm,BookShelf,pair,9666.57,4766.39
+15,JIT,Extended,Book,pair,2531.55,3018.59
+15,JIT,Extended,BookShelf,pair,6818.36,4766.39
+15,Native AOT,Startup,,launch,19817900,
+15,Native AOT,Warm,Book,pair,3415.39,2944.00
+15,Native AOT,Warm,BookShelf,pair,9834.01,4766.39
+15,Native AOT,Extended,Book,pair,3424.50,2944.00
+15,Native AOT,Extended,BookShelf,pair,9654.55,4766.39
+15,framework,First,Book,read,60554400,326064
+15,framework,Warmup,Book,read,8907,4440
+15,framework,Warm,Book,read,7940,4440
+15,framework,First,Book,write,52105400,331560
+15,framework,Warmup,Book,write,6151,7888
+15,framework,Warm,Book,write,2798,7888
+15,static,First,Book,read,18724800,14200
+15,static,Warmup,Book,read,6639,2960
+15,static,Warm,Book,read,7705,2967
+15,static,First,Book,write,16734600,560
+15,static,Warmup,Book,write,3693,0
+15,static,Warm,Book,write,2813,0
+15,runtime,First,Book,read,89290700,149104
+15,runtime,Warmup,Book,read,8570,2960
+15,runtime,Warm,Book,read,9977,2960
+15,runtime,First,Book,write,83456800,135288
+15,runtime,Warmup,Book,write,4703,0
+15,runtime,Warm,Book,write,3499,0
+16,Native AOT,Startup,,launch,18781500,
+16,Native AOT,Warm,Book,pair,3491.62,2944.00
+16,Native AOT,Warm,BookShelf,pair,10247.73,4766.39
+16,Native AOT,Extended,Book,pair,3453.22,2944.00
+16,Native AOT,Extended,BookShelf,pair,9706.33,4766.39
+16,JIT,Startup,,launch,90042900,
+16,JIT,Warm,Book,pair,11832.14,2944.00
+16,JIT,Warm,BookShelf,pair,9433.17,4783.83
+16,JIT,Extended,Book,pair,2531.72,3018.55
+16,JIT,Extended,BookShelf,pair,6855.88,4766.39
+16,runtime,First,Book,write,82671000,135288
+16,runtime,Warmup,Book,write,4814,0
+16,runtime,Warm,Book,write,3926,0
+16,runtime,First,Book,read,83323800,149104
+16,runtime,Warmup,Book,read,8298,2960
+16,runtime,Warm,Book,read,9513,2960
+16,static,First,Book,write,17158500,6752
+16,static,Warmup,Book,write,3766,0
+16,static,Warm,Book,write,2699,0
+16,static,First,Book,read,17634300,14200
+16,static,Warmup,Book,read,6670,2960
+16,static,Warm,Book,read,7819,2966
+16,framework,First,Book,write,50803900,331560
+16,framework,Warmup,Book,write,6140,7888
+16,framework,Warm,Book,write,2802,7888
+16,framework,First,Book,read,57249100,326064
+16,framework,Warmup,Book,read,8777,4440
+16,framework,Warm,Book,read,8673,4440
+17,JIT,Startup,,launch,91807200,
+17,JIT,Warm,Book,pair,12039.62,2944.00
+17,JIT,Warm,BookShelf,pair,9543.49,4766.39
+17,JIT,Extended,Book,pair,2580.96,3018.55
+17,JIT,Extended,BookShelf,pair,6849.44,4766.39
+17,Native AOT,Startup,,launch,19168100,
+17,Native AOT,Warm,Book,pair,3512.96,2944.00
+17,Native AOT,Warm,BookShelf,pair,9839.99,4766.39
+17,Native AOT,Extended,Book,pair,3457.84,2944.00
+17,Native AOT,Extended,BookShelf,pair,9862.51,4766.39
+17,framework,First,Book,read,55892900,326064
+17,framework,Warmup,Book,read,9029,4440
+17,framework,Warm,Book,read,8782,4440
+17,framework,First,Book,write,51329900,331560
+17,framework,Warmup,Book,write,6223,7888
+17,framework,Warm,Book,write,2744,7888
+17,static,First,Book,read,18138800,14200
+17,static,Warmup,Book,read,6723,2960
+17,static,Warm,Book,read,7525,2960
+17,static,First,Book,write,17536500,6752
+17,static,Warmup,Book,write,4587,0
+17,static,Warm,Book,write,2755,0
+17,runtime,First,Book,read,86421100,149104
+17,runtime,Warmup,Book,read,8629,2960
+17,runtime,Warm,Book,read,10175,2960
+17,runtime,First,Book,write,83889800,135288
+17,runtime,Warmup,Book,write,4772,0
+17,runtime,Warm,Book,write,3912,0
+18,Native AOT,Startup,,launch,21614200,
+18,Native AOT,Warm,Book,pair,3407.38,2944.00
+18,Native AOT,Warm,BookShelf,pair,9890.37,4766.39
+18,Native AOT,Extended,Book,pair,3418.84,2944.00
+18,Native AOT,Extended,BookShelf,pair,9645.58,4766.39
+18,JIT,Startup,,launch,94799800,
+18,JIT,Warm,Book,pair,12023.37,2944.00
+18,JIT,Warm,BookShelf,pair,9507.96,4766.39
+18,JIT,Extended,Book,pair,2652.22,3018.62
+18,JIT,Extended,BookShelf,pair,6752.57,4766.39
+18,runtime,First,Book,write,85218700,135288
+18,runtime,Warmup,Book,write,4781,0
+18,runtime,Warm,Book,write,3465,0
+18,runtime,First,Book,read,82654500,149104
+18,runtime,Warmup,Book,read,8300,2960
+18,runtime,Warm,Book,read,9515,2960
+18,static,First,Book,write,17467900,6752
+18,static,Warmup,Book,write,3650,0
+18,static,Warm,Book,write,2798,0
+18,static,First,Book,read,18235300,20392
+18,static,Warmup,Book,read,6692,2960
+18,static,Warm,Book,read,8023,2960
+18,framework,First,Book,write,50485100,331560
+18,framework,Warmup,Book,write,6078,7888
+18,framework,Warm,Book,write,2724,7888
+18,framework,First,Book,read,59224100,326064
+18,framework,Warmup,Book,read,9184,4440
+18,framework,Warm,Book,read,7962,4440
+19,JIT,Startup,,launch,92435600,
+19,JIT,Warm,Book,pair,11368.50,2948.65
+19,JIT,Warm,BookShelf,pair,9566.22,4772.80
+19,JIT,Extended,Book,pair,2561.37,3018.62
+19,JIT,Extended,BookShelf,pair,6820.95,4766.39
+19,Native AOT,Startup,,launch,20521000,
+19,Native AOT,Warm,Book,pair,3544.07,2944.00
+19,Native AOT,Warm,BookShelf,pair,9863.11,4766.39
+19,Native AOT,Extended,Book,pair,3461.71,2944.00
+19,Native AOT,Extended,BookShelf,pair,9780.06,4766.39
+19,framework,First,Book,read,60534200,326064
+19,framework,Warmup,Book,read,9478,4440
+19,framework,Warm,Book,read,7754,4440
+19,framework,First,Book,write,53173200,331560
+19,framework,Warmup,Book,write,6086,7888
+19,framework,Warm,Book,write,3081,7888
+19,static,First,Book,read,17827700,20392
+19,static,Warmup,Book,read,6592,2960
+19,static,Warm,Book,read,8191,2960
+19,static,First,Book,write,17759300,560
+19,static,Warmup,Book,write,3720,0
+19,static,Warm,Book,write,2812,0
+19,runtime,First,Book,read,86147100,149104
+19,runtime,Warmup,Book,read,8452,2960
+19,runtime,Warm,Book,read,9725,2960
+19,runtime,First,Book,write,83032400,135288
+19,runtime,Warmup,Book,write,4701,0
+19,runtime,Warm,Book,write,3419,0
+20,Native AOT,Startup,,launch,23661000,
+20,Native AOT,Warm,Book,pair,3411.63,2944.00
+20,Native AOT,Warm,BookShelf,pair,9965.61,4766.39
+20,Native AOT,Extended,Book,pair,3411.01,2944.00
+20,Native AOT,Extended,BookShelf,pair,9762.12,4766.39
+20,JIT,Startup,,launch,91328900,
+20,JIT,Warm,Book,pair,11987.56,2953.16
+20,JIT,Warm,BookShelf,pair,9419.98,4771.42
+20,JIT,Extended,Book,pair,2544.85,3018.60
+20,JIT,Extended,BookShelf,pair,6671.17,4766.39
+20,runtime,First,Book,write,82742000,135288
+20,runtime,Warmup,Book,write,4788,0
+20,runtime,Warm,Book,write,2991,0
+20,runtime,First,Book,read,82815300,149104
+20,runtime,Warmup,Book,read,8664,2960
+20,runtime,Warm,Book,read,9981,2960
+20,static,First,Book,write,17255100,6752
+20,static,Warmup,Book,write,3743,0
+20,static,Warm,Book,write,2621,0
+20,static,First,Book,read,18233800,14200
+20,static,Warmup,Book,read,6758,2960
+20,static,Warm,Book,read,7996,2960
+20,framework,First,Book,write,52603400,331560
+20,framework,Warmup,Book,write,5958,7888
+20,framework,Warm,Book,write,3229,7888
+20,framework,First,Book,read,56761900,326064
+20,framework,Warmup,Book,read,8999,4440
+20,framework,Warm,Book,read,8366,4440
+21,JIT,Startup,,launch,89208900,
+21,JIT,Warm,Book,pair,11878.05,2950.80
+21,JIT,Warm,BookShelf,pair,9297.75,4771.78
+21,JIT,Extended,Book,pair,2603.74,3018.61
+21,JIT,Extended,BookShelf,pair,6695.94,4766.39
+21,Native AOT,Startup,,launch,18873100,
+21,Native AOT,Warm,Book,pair,3520.27,2944.00
+21,Native AOT,Warm,BookShelf,pair,9723.33,4766.39
+21,Native AOT,Extended,Book,pair,3491.77,2944.00
+21,Native AOT,Extended,BookShelf,pair,9877.57,4766.39
+21,framework,First,Book,read,56533800,326064
+21,framework,Warmup,Book,read,9096,4440
+21,framework,Warm,Book,read,8583,4440
+21,framework,First,Book,write,50987900,331560
+21,framework,Warmup,Book,write,6148,7888
+21,framework,Warm,Book,write,2736,7888
+21,static,First,Book,read,18378600,14200
+21,static,Warmup,Book,read,6759,2960
+21,static,Warm,Book,read,8181,2960
+21,static,First,Book,write,17392800,560
+21,static,Warmup,Book,write,3690,0
+21,static,Warm,Book,write,2871,0
+21,runtime,First,Book,read,86539700,149104
+21,runtime,Warmup,Book,read,8189,2960
+21,runtime,Warm,Book,read,9250,2960
+21,runtime,First,Book,write,84749800,135288
+21,runtime,Warmup,Book,write,4790,0
+21,runtime,Warm,Book,write,3490,0
+22,Native AOT,Startup,,launch,20311500,
+22,Native AOT,Warm,Book,pair,3534.52,2944.00
+22,Native AOT,Warm,BookShelf,pair,9765.08,4766.39
+22,Native AOT,Extended,Book,pair,3411.58,2944.00
+22,Native AOT,Extended,BookShelf,pair,9736.53,4766.39
+22,JIT,Startup,,launch,90142800,
+22,JIT,Warm,Book,pair,11456.03,2946.83
+22,JIT,Warm,BookShelf,pair,9111.73,4773.05
+22,JIT,Extended,Book,pair,2553.74,3018.60
+22,JIT,Extended,BookShelf,pair,6741.56,4766.39
+22,runtime,First,Book,write,83756800,135288
+22,runtime,Warmup,Book,write,4759,0
+22,runtime,Warm,Book,write,3383,0
+22,runtime,First,Book,read,86978100,149104
+22,runtime,Warmup,Book,read,8419,2960
+22,runtime,Warm,Book,read,10027,2960
+22,static,First,Book,write,16988000,560
+22,static,Warmup,Book,write,3667,0
+22,static,Warm,Book,write,2781,0
+22,static,First,Book,read,17612600,14200
+22,static,Warmup,Book,read,6682,2960
+22,static,Warm,Book,read,8400,2960
+22,framework,First,Book,write,50986900,331560
+22,framework,Warmup,Book,write,6582,7888
+22,framework,Warm,Book,write,3243,7888
+22,framework,First,Book,read,59189400,326064
+22,framework,Warmup,Book,read,8954,4440
+22,framework,Warm,Book,read,7625,4440
+23,JIT,Startup,,launch,95438300,
+23,JIT,Warm,Book,pair,12040.41,2944.12
+23,JIT,Warm,BookShelf,pair,8600.94,4766.39
+23,JIT,Extended,Book,pair,2642.95,3018.61
+23,JIT,Extended,BookShelf,pair,6738.15,4766.39
+23,Native AOT,Startup,,launch,19240700,
+23,Native AOT,Warm,Book,pair,3507.83,2944.00
+23,Native AOT,Warm,BookShelf,pair,9823.34,4766.39
+23,Native AOT,Extended,Book,pair,3563.45,2944.00
+23,Native AOT,Extended,BookShelf,pair,9854.73,4766.39
+23,framework,First,Book,read,55049500,326064
+23,framework,Warmup,Book,read,8797,4440
+23,framework,Warm,Book,read,7410,4440
+23,framework,First,Book,write,52432800,331560
+23,framework,Warmup,Book,write,6108,7888
+23,framework,Warm,Book,write,3157,7888
+23,static,First,Book,read,18019800,20392
+23,static,Warmup,Book,read,6762,2960
+23,static,Warm,Book,read,8152,2960
+23,static,First,Book,write,17604400,6752
+23,static,Warmup,Book,write,3746,0
+23,static,Warm,Book,write,2830,0
+23,runtime,First,Book,read,86846200,149104
+23,runtime,Warmup,Book,read,8277,2960
+23,runtime,Warm,Book,read,9638,2960
+23,runtime,First,Book,write,84224600,135288
+23,runtime,Warmup,Book,write,4751,0
+23,runtime,Warm,Book,write,2886,0
+24,Native AOT,Startup,,launch,18577000,
+24,Native AOT,Warm,Book,pair,3512.69,2944.00
+24,Native AOT,Warm,BookShelf,pair,10223.37,4766.39
+24,Native AOT,Extended,Book,pair,3479.94,2944.00
+24,Native AOT,Extended,BookShelf,pair,9782.44,4766.39
+24,JIT,Startup,,launch,95150600,
+24,JIT,Warm,Book,pair,12095.10,2944.00
+24,JIT,Warm,BookShelf,pair,9683.89,4766.39
+24,JIT,Extended,Book,pair,2520.80,3018.63
+24,JIT,Extended,BookShelf,pair,6728.14,4766.39
+24,runtime,First,Book,write,83778000,135288
+24,runtime,Warmup,Book,write,4887,0
+24,runtime,Warm,Book,write,3296,0
+24,runtime,First,Book,read,85883400,149104
+24,runtime,Warmup,Book,read,8349,2960
+24,runtime,Warm,Book,read,9461,2960
+24,static,First,Book,write,17488900,560
+24,static,Warmup,Book,write,3633,0
+24,static,Warm,Book,write,2854,0
+24,static,First,Book,read,18655200,20392
+24,static,Warmup,Book,read,6830,2960
+24,static,Warm,Book,read,8143,2960
+24,framework,First,Book,write,50183000,331560
+24,framework,Warmup,Book,write,6188,7888
+24,framework,Warm,Book,write,3142,7888
+24,framework,First,Book,read,55125700,326064
+24,framework,Warmup,Book,read,9143,4440
+24,framework,Warm,Book,read,7456,4440
+25,JIT,Startup,,launch,94358700,
+25,JIT,Warm,Book,pair,11810.66,2946.50
+25,JIT,Warm,BookShelf,pair,9595.27,4773.43
+25,JIT,Extended,Book,pair,2549.62,3018.60
+25,JIT,Extended,BookShelf,pair,6816.67,4766.39
+25,Native AOT,Startup,,launch,19153600,
+25,Native AOT,Warm,Book,pair,3572.93,2944.00
+25,Native AOT,Warm,BookShelf,pair,9742.34,4766.39
+25,Native AOT,Extended,Book,pair,3489.55,2944.00
+25,Native AOT,Extended,BookShelf,pair,9783.87,4766.39
+25,framework,First,Book,read,54051000,326064
+25,framework,Warmup,Book,read,8741,4440
+25,framework,Warm,Book,read,8490,4440
+25,framework,First,Book,write,54194400,331560
+25,framework,Warmup,Book,write,6323,7888
+25,framework,Warm,Book,write,2912,7888
+25,static,First,Book,read,20475200,14200
+25,static,Warmup,Book,read,6645,2960
+25,static,Warm,Book,read,7923,2960
+25,static,First,Book,write,17833100,6752
+25,static,Warmup,Book,write,3724,0
+25,static,Warm,Book,write,2784,0
+25,runtime,First,Book,read,91407200,149104
+25,runtime,Warmup,Book,read,8257,2960
+25,runtime,Warm,Book,read,9060,2960
+25,runtime,First,Book,write,91649100,135288
+25,runtime,Warmup,Book,write,5143,0
+25,runtime,Warm,Book,write,3888,0
+26,Native AOT,Startup,,launch,18199700,
+26,Native AOT,Warm,Book,pair,3474.52,2944.00
+26,Native AOT,Warm,BookShelf,pair,9638.67,4766.39
+26,Native AOT,Extended,Book,pair,3409.57,2944.00
+26,Native AOT,Extended,BookShelf,pair,9771.93,4766.39
+26,JIT,Startup,,launch,88719700,
+26,JIT,Warm,Book,pair,11755.42,2944.00
+26,JIT,Warm,BookShelf,pair,9509.55,4766.39
+26,JIT,Extended,Book,pair,2544.69,3018.61
+26,JIT,Extended,BookShelf,pair,6732.85,4766.39
+26,runtime,First,Book,write,84699600,135288
+26,runtime,Warmup,Book,write,4974,0
+26,runtime,Warm,Book,write,2757,0
+26,runtime,First,Book,read,89795200,149104
+26,runtime,Warmup,Book,read,8827,2960
+26,runtime,Warm,Book,read,9812,2960
+26,static,First,Book,write,17470000,6752
+26,static,Warmup,Book,write,3572,0
+26,static,Warm,Book,write,2787,0
+26,static,First,Book,read,19928600,14200
+26,static,Warmup,Book,read,6660,2960
+26,static,Warm,Book,read,7755,2960
+26,framework,First,Book,write,52521900,331560
+26,framework,Warmup,Book,write,6297,7888
+26,framework,Warm,Book,write,2978,7888
+26,framework,First,Book,read,56759900,326064
+26,framework,Warmup,Book,read,9251,4440
+26,framework,Warm,Book,read,7859,4440
+27,JIT,Startup,,launch,88808300,
+27,JIT,Warm,Book,pair,11365.25,2958.26
+27,JIT,Warm,BookShelf,pair,9688.36,4773.32
+27,JIT,Extended,Book,pair,2592.81,3018.59
+27,JIT,Extended,BookShelf,pair,6754.71,4766.39
+27,Native AOT,Startup,,launch,19030700,
+27,Native AOT,Warm,Book,pair,3590.47,2944.00
+27,Native AOT,Warm,BookShelf,pair,9586.70,4766.39
+27,Native AOT,Extended,Book,pair,3493.95,2944.00
+27,Native AOT,Extended,BookShelf,pair,9837.05,4766.39
+27,framework,First,Book,read,54087700,326064
+27,framework,Warmup,Book,read,8831,4440
+27,framework,Warm,Book,read,7891,4440
+27,framework,First,Book,write,50288900,331560
+27,framework,Warmup,Book,write,6048,7888
+27,framework,Warm,Book,write,2846,7888
+27,static,First,Book,read,18077800,14200
+27,static,Warmup,Book,read,6560,2960
+27,static,Warm,Book,read,7828,2966
+27,static,First,Book,write,17650500,560
+27,static,Warmup,Book,write,3767,0
+27,static,Warm,Book,write,2875,0
+27,runtime,First,Book,read,82943400,149104
+27,runtime,Warmup,Book,read,8375,2960
+27,runtime,Warm,Book,read,9485,2960
+27,runtime,First,Book,write,84962800,135288
+27,runtime,Warmup,Book,write,4728,0
+27,runtime,Warm,Book,write,3346,0
+28,Native AOT,Startup,,launch,18447600,
+28,Native AOT,Warm,Book,pair,3545.62,2944.00
+28,Native AOT,Warm,BookShelf,pair,9670.30,4766.39
+28,Native AOT,Extended,Book,pair,3447.58,2944.00
+28,Native AOT,Extended,BookShelf,pair,9652.50,4766.39
+28,JIT,Startup,,launch,91882700,
+28,JIT,Warm,Book,pair,12110.23,2944.00
+28,JIT,Warm,BookShelf,pair,9702.89,4766.39
+28,JIT,Extended,Book,pair,2545.34,3018.59
+28,JIT,Extended,BookShelf,pair,6793.32,4766.39
+28,runtime,First,Book,write,105509800,135288
+28,runtime,Warmup,Book,write,5205,0
+28,runtime,Warm,Book,write,3730,0
+28,runtime,First,Book,read,87107500,149104
+28,runtime,Warmup,Book,read,8606,2960
+28,runtime,Warm,Book,read,9994,2961
+28,static,First,Book,write,16981700,560
+28,static,Warmup,Book,write,3637,0
+28,static,Warm,Book,write,2546,0
+28,static,First,Book,read,18838200,20392
+28,static,Warmup,Book,read,6577,2960
+28,static,Warm,Book,read,8188,2960
+28,framework,First,Book,write,54994000,331560
+28,framework,Warmup,Book,write,6404,7888
+28,framework,Warm,Book,write,3445,7888
+28,framework,First,Book,read,54572900,326064
+28,framework,Warmup,Book,read,8933,4440
+28,framework,Warm,Book,read,8306,4440
+29,JIT,Startup,,launch,88537900,
+29,JIT,Warm,Book,pair,10831.36,2944.00
+29,JIT,Warm,BookShelf,pair,9420.41,4784.86
+29,JIT,Extended,Book,pair,2644.33,3018.59
+29,JIT,Extended,BookShelf,pair,6846.04,4766.39
+29,Native AOT,Startup,,launch,18459200,
+29,Native AOT,Warm,Book,pair,3479.35,2944.00
+29,Native AOT,Warm,BookShelf,pair,9632.71,4766.39
+29,Native AOT,Extended,Book,pair,3489.18,2944.00
+29,Native AOT,Extended,BookShelf,pair,9939.21,4766.39
+29,framework,First,Book,read,60091600,326064
+29,framework,Warmup,Book,read,8663,4440
+29,framework,Warm,Book,read,8563,4440
+29,framework,First,Book,write,50834800,331560
+29,framework,Warmup,Book,write,5924,7888
+29,framework,Warm,Book,write,2706,7888
+29,static,First,Book,read,18224200,20392
+29,static,Warmup,Book,read,6692,2960
+29,static,Warm,Book,read,8239,2960
+29,static,First,Book,write,17410600,560
+29,static,Warmup,Book,write,3810,0
+29,static,Warm,Book,write,2902,0
+29,runtime,First,Book,read,93426100,149104
+29,runtime,Warmup,Book,read,8319,2960
+29,runtime,Warm,Book,read,9460,2960
+29,runtime,First,Book,write,84906500,135288
+29,runtime,Warmup,Book,write,4723,0
+29,runtime,Warm,Book,write,3455,0
+30,Native AOT,Startup,,launch,20100900,
+30,Native AOT,Warm,Book,pair,3482.86,2944.00
+30,Native AOT,Warm,BookShelf,pair,9925.36,4766.39
+30,Native AOT,Extended,Book,pair,3527.94,2944.00
+30,Native AOT,Extended,BookShelf,pair,9877.68,4766.39
+30,JIT,Startup,,launch,96101600,
+30,JIT,Warm,Book,pair,11086.82,2953.43
+30,JIT,Warm,BookShelf,pair,9026.83,4771.34
+30,JIT,Extended,Book,pair,2557.04,3018.55
+30,JIT,Extended,BookShelf,pair,6746.48,4766.39
+30,runtime,First,Book,write,83055200,135288
+30,runtime,Warmup,Book,write,4958,0
+30,runtime,Warm,Book,write,3454,0
+30,runtime,First,Book,read,86046000,149104
+30,runtime,Warmup,Book,read,8327,2960
+30,runtime,Warm,Book,read,10086,2960
+30,static,First,Book,write,16875000,560
+30,static,Warmup,Book,write,3715,0
+30,static,Warm,Book,write,2796,0
+30,static,First,Book,read,19346500,14200
+30,static,Warmup,Book,read,6828,2960
+30,static,Warm,Book,read,8271,2960
+30,framework,First,Book,write,53503100,331560
+30,framework,Warmup,Book,write,6714,7888
+30,framework,Warm,Book,write,3949,7888
+30,framework,First,Book,read,55274400,326064
+30,framework,Warmup,Book,read,8767,4440
+30,framework,Warm,Book,read,8367,4440
+31,JIT,Startup,,launch,89000000,
+31,JIT,Warm,Book,pair,10976.51,2955.68
+31,JIT,Warm,BookShelf,pair,9135.41,4774.88
+31,JIT,Extended,Book,pair,2638.19,3018.62
+31,JIT,Extended,BookShelf,pair,6779.53,4766.39
+31,Native AOT,Startup,,launch,19997100,
+31,Native AOT,Warm,Book,pair,3511.93,2944.00
+31,Native AOT,Warm,BookShelf,pair,9644.67,4766.39
+31,Native AOT,Extended,Book,pair,3538.67,2944.00
+31,Native AOT,Extended,BookShelf,pair,9729.99,4766.39
+31,framework,First,Book,read,57850700,326064
+31,framework,Warmup,Book,read,8825,4440
+31,framework,Warm,Book,read,8139,4440
+31,framework,First,Book,write,49868100,331560
+31,framework,Warmup,Book,write,6054,7888
+31,framework,Warm,Book,write,2733,7888
+31,static,First,Book,read,18928000,14200
+31,static,Warmup,Book,read,6725,2960
+31,static,Warm,Book,read,8054,2960
+31,static,First,Book,write,17551200,560
+31,static,Warmup,Book,write,5159,0
+31,static,Warm,Book,write,2767,0
+31,runtime,First,Book,read,84425700,149104
+31,runtime,Warmup,Book,read,8488,2960
+31,runtime,Warm,Book,read,9304,2960
+31,runtime,First,Book,write,83646100,135288
+31,runtime,Warmup,Book,write,4714,0
+31,runtime,Warm,Book,write,2865,0
