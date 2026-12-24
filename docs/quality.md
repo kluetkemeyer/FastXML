@@ -71,7 +71,9 @@ inheritance and behavior separately. The optional `-Native` switch publishes and
 consumer as native code. Run both switches before release approval.
 
 Confirm package name ownership, version, API review, CI results and performance evidence before
-approving a release. These scripts never push packages, symbols, tags or releases.
+approving a release. Package validation also runs `eng/packages/test-staging.ps1` against the
+generated feed. It checks group membership, missing symbols, delayed indexing and conflicting
+public archives offline. Only the protected [Stage job](releasing.md) uploads to private staging.
 
 ## Measurements
 

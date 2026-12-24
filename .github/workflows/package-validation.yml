@@ -45,6 +45,12 @@ jobs:
           } else {
               ./eng/pack.ps1 -Native
           }
+      - name: Test staging plan without uploading
+        shell: pwsh
+        env:
+          FEED: ${{ steps.pack.outputs.feed }}
+          VERSION: ${{ steps.pack.outputs.version }}
+        run: ./eng/packages/test-staging.ps1 -Feed $env:FEED -Version $env:VERSION
       - id: manifest
         working-directory: ${{ steps.pack.outputs.feed }}
         shell: bash
