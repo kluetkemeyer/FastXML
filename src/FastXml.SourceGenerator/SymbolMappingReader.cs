@@ -197,7 +197,24 @@ internal sealed partial class SymbolMappingReader
 
         if (symbol.IsOverride)
         {
-            return attributes.Length == 0;
+            // Virtual dispatch already reaches the override through the inherited slot.
+            var inherited = members.FirstOrDefault(m => m.Name == symbol.Name);
+            error = "Repeat the inherited XmlText or XmlAttribute with the same expanded name.";
+            if (inherited is null || (!inherited.Attribute && !inherited.Text))
+            {
+                return attributes.Length == 0;
+            }
+
+            if (attributes.Length != 1)
+            {
+                return false;
+            }
+
+            var role = attributes[0];
+            return inherited.Text
+                ? IsSupported(role, "XmlTextAttribute")
+                : IsSupported(role, "XmlAttributeAttribute", "AttributeName", "Namespace") &&
+                    inherited.MatchesAttribute(Name(role, "AttributeName"), Namespace(role));
         }
 
         if (symbol is IPropertySymbol { SetMethod: null } readOnly)

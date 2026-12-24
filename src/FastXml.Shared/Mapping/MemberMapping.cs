@@ -43,4 +43,8 @@ internal sealed class MemberMapping
     internal bool Text { get; }
     internal string? XmlNamespace { get; }
     internal CollectionMapping? Collection { get; }
+
+    /// <summary>Compares expanded attribute names, treating an omitted namespace as unqualified.</summary>
+    internal bool MatchesAttribute(string? name, string? xmlNamespace) =>
+        Attribute && XmlName == (name ?? Name) && (XmlNamespace ?? "") == (xmlNamespace ?? "");
 }

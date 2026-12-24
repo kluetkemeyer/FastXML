@@ -147,7 +147,7 @@ internal sealed partial class RuntimeMappingReader
             var local = new List<RuntimeBinding>();
             foreach (var member in level.GetFields(_declared).Cast<MemberInfo>().Concat(level.GetProperties(_declared)))
             {
-                if (Discover(member))
+                if (Discover(member, bindings))
                 {
                     if (bindings.Any(b => b.Member.Name == member.Name))
                     {
@@ -175,7 +175,7 @@ internal sealed partial class RuntimeMappingReader
     }
 
     /// <summary>Applies ignore, accessibility, mutability and override rules before mapping a slot.</summary>
-    private static bool Discover(MemberInfo member)
+    private static bool Discover(MemberInfo member, List<RuntimeBinding> bindings)
     {
         var property = member as PropertyInfo;
         bool overrides = property?.GetMethod is { IsVirtual: true } getter && getter.GetBaseDefinition() != getter;
@@ -189,13 +189,31 @@ internal sealed partial class RuntimeMappingReader
             return false;
         }
 
-        if (overrides || member is FieldInfo { IsStatic: true } or FieldInfo { IsPublic: false } or FieldInfo { IsInitOnly: true } ||
+        if (overrides)
+        {
+            // Keep the base binding so virtual dispatch invokes the derived accessor exactly once.
+            var inherited = bindings.FirstOrDefault(b => b.Member.Name == member.Name)?.Mapping;
+            var metadata = Read(member);
+            bool compatible = inherited is null || (!inherited.Attribute && !inherited.Text)
+                ? metadata.Length == 0
+                : metadata is [var role] && (inherited.Text
+                    ? role.Role == typeof(XmlTextAttribute)
+                    : role.Role == typeof(XmlAttributeAttribute) && inherited.MatchesAttribute(role.Name, role.Namespace));
+            if (!compatible)
+            {
+                throw Invalid(member, "Repeat the inherited XmlText or XmlAttribute with the same expanded name.");
+            }
+
+            return false;
+        }
+
+        if (member is FieldInfo { IsStatic: true } or FieldInfo { IsPublic: false } or FieldInfo { IsInitOnly: true } ||
             (property != null && (property.GetIndexParameters().Length != 0 || property.GetAccessors().Length == 0 ||
             property.GetAccessors()[0].IsStatic || (property.SetMethod is null && Scalar(property.PropertyType).Kind != ScalarKind.Empty))))
         {
             if (Read(member).Length != 0)
             {
-                throw Invalid(member, "Remove explicit mappings from excluded members and overrides.");
+                throw Invalid(member, "Remove explicit mappings from excluded members.");
             }
 
             return false;
