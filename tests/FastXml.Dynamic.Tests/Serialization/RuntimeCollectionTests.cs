@@ -106,6 +106,16 @@ public sealed class RuntimeCollectionTests
         Assert.Empty(result.Items[1].Items);
     }
 
+    /// <summary>Small mappings distinguish inherited element names from unqualified attributes.</summary>
+    [Theory]
+    [InlineData("""<order xmlns="urn:orders" xmlns:q="urn:orders" q:id="9"/>""")]
+    [InlineData("""<order xmlns="urn:orders"><lines xmlns=""/></order>""")]
+    [InlineData("""<order xmlns="urn:orders"><id>9</id></order>""")]
+    public void SmallMappingRejectsWrongNamespaceOrNodeKind(string xml)
+    {
+        Assert.Throws<FastXmlSerializationException>(() => Decode<Order>(xml));
+    }
+
     /// <summary>Qualified item names and inherited child namespaces are matched by URI.</summary>
     [Fact]
     public void NamespacedOrderRoundTrips()
