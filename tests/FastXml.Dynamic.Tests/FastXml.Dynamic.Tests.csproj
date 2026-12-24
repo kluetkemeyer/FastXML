@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Fixtures/RecursiveGraphTests.cs" Link="Serialization/RecursiveGraphTests.cs" />
+    <Compile Include="../Fixtures/TypeNames/**/*.cs" Link="Serialization/TypeNames/%(RecursiveDir)%(Filename)%(Extension)" />
     <ProjectReference Include="../../src/FastXml.Dynamic/FastXml.Dynamic.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
