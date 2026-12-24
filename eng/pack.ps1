@@ -1,5 +1,10 @@
 #Requires -Version 7.2
-param([switch]$Native, [switch]$CheckRemote)
+param(
+    [ValidatePattern('\A(?:0|[1-9][0-9]{0,3})(?:\.(?:0|[1-9][0-9]{0,3})){2}(?:-(?-i:preview|rc)\.[1-9][0-9]{0,3})?\z')]
+    [string]$Version = '0.1.0-preview.1',
+    [switch]$Native,
+    [switch]$CheckRemote
+)
 $ErrorActionPreference = 'Stop'
 Set-Location "$PSScriptRoot/.."
 
@@ -9,7 +14,6 @@ function Invoke-PackageDotNet {
     if ($LASTEXITCODE) { throw "dotnet $($args[0]) failed" }
 }
 
-$version = '0.1.0-preview.1'
 $revision = git rev-parse HEAD
 if ($LASTEXITCODE -or $revision -notmatch '^(?:[a-f0-9]{40}|[a-f0-9]{64})$') { throw 'Missing Git revision' }
 $changes = git status --porcelain -- src
@@ -58,6 +62,8 @@ foreach ($package in $packages) {
     <authors>Kilian Lütkemeyer</authors>
     <license type="expression">MIT</license>
     <readme>README.md</readme>
+    <icon>icon.png</icon>
+    <releaseNotes>$repository/releases/tag/v$Version</releaseNotes>
     <projectUrl>$repository</projectUrl>
     <repository type="git" url="$repository" commit="$revision" />
     <description>$($package.Description)</description>
@@ -65,7 +71,8 @@ foreach ($package in $packages) {
     <dependencies>$dependency</dependencies>
   </metadata>
   <files>
-    <file src="eng/packages/README.md" target="README.md" />
+    <file src="eng/packages/$($package.Id).md" target="README.md" />
+    <file src="eng/packages/icon.png" target="icon.png" />
     <file src="LICENSE" target="LICENSE" />
     $($files -join [Environment]::NewLine)
   </files>
@@ -78,3 +85,7 @@ foreach ($package in $packages) {
 & "$PSScriptRoot/packages/inspect.ps1" -Work $work -Version $version -Raw $raw -CheckRemote:$CheckRemote
 & "$PSScriptRoot/packages/test.ps1" -Work $work -Version $version -Native:$Native
 Write-Host "Verified local feed: $feed"
+if ($env:GITHUB_OUTPUT) {
+    "feed=$feed" >> $env:GITHUB_OUTPUT
+    "version=$Version" >> $env:GITHUB_OUTPUT
+}

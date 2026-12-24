@@ -55,7 +55,7 @@ foreach ($name in $expected.Keys) {
                     if ($name -ne 'Static') { "$asset.xml" }
                 }
             }
-            if ($extension -eq 'nupkg') { $paths = @($paths) + 'README.md','LICENSE' }
+            if ($extension -eq 'nupkg') { $paths = @($paths) + 'README.md','LICENSE','icon.png' }
             $actual = $archive.Entries.FullName -notmatch '^(_rels/|package/|\[Content_Types\].xml$|FastXml\.\w+\.nuspec$)'
             if (Compare-Object @($paths) @($actual) -CaseSensitive) { throw "Unexpected contents in $file" }
             foreach ($entry in $archive.Entries) {

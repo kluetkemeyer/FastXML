@@ -1,8 +1,11 @@
 #Requires -Version 7.2
-param([string]$Work, [string]$Version, [switch]$Native)
+param([string]$Work, [string]$Version, [switch]$Native, [switch]$PublicFeed)
 $ErrorActionPreference = 'Stop'
 
-# Keep preview versions out of the user's package cache. Only framework packs may come from NuGet.
+# Keep preview versions out of the user's package cache. Use only nuget.org after publication.
+if ($PublicFeed) {
+    Copy-Item ./NuGet.Config "$Work/NuGet.Config"
+} else {
 @'
 <configuration>
   <packageSources>
@@ -16,6 +19,7 @@ $ErrorActionPreference = 'Stop'
   </packageSourceMapping>
 </configuration>
 '@ | Set-Content "$Work/NuGet.Config"
+}
 
 foreach ($name in 'Writer','Dynamic','Static') {
     $dir = (New-Item -ItemType Directory "$Work/$name").FullName
@@ -59,7 +63,8 @@ if (FastDynamicXmlSerializer.Deserialize<Book>(stream).Id != 42) { throw new Inv
             Copy-Item tests/FastXml.AotSmoke/*.cs, tests/Fixtures/Book.cs, tests/Fixtures/BookShelf.cs $dir
         }
     }
-    Invoke-PackageDotNet run --project $dir -c Release
+    dotnet run --project $dir -c Release
+    if ($LASTEXITCODE) { throw "$name consumer failed" }
     $assets = Get-Content "$dir/obj/project.assets.json" -Raw
     if (($assets.Contains('FastXml.SourceGenerator.dll')) -ne ($name -eq 'Static')) {
         throw "Unexpected analyzer graph in $name"
@@ -75,8 +80,9 @@ if (Compare-Object (Get-Content "$PSScriptRoot/PublicApi.txt") (Get-Content "$Wo
 }
 if ($Native) {
     $rid = [System.Runtime.InteropServices.RuntimeInformation]::RuntimeIdentifier
-    Invoke-PackageDotNet publish "$Work/Static" -c Release -r $rid "-p:PublishAot=true" `
+    dotnet publish "$Work/Static" -c Release -r $rid "-p:PublishAot=true" `
         "-p:TrimmerSingleWarn=false" "-p:IlcTreatWarningsAsErrors=true" -o "$Work/native"
+    if ($LASTEXITCODE) { throw 'Packaged Native AOT publish failed' }
     & "$Work/native/Consumer" --require-native
     if ($LASTEXITCODE) { throw 'Packaged Native AOT consumer failed' }
 }
