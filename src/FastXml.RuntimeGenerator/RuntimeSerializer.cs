@@ -14,7 +14,7 @@ internal sealed partial class RuntimeSerializer<T> : FastXmlObjectSerializer<T>,
     private readonly Func<T> _create;
     private readonly bool _ordered;
     private readonly bool _track;
-    private readonly Dictionary<(string Name, string? Namespace, bool Attribute), int> _lookup = [];
+    private readonly Dictionary<(string Name, string? Namespace, bool Attribute), int>? _lookup;
 
     /// <summary>Binds all typed operations once. The graph array is filled before the root is published.</summary>
     public RuntimeSerializer(TypeMapping mapping, RuntimeBinding[] bindings, IRuntimeNode[] nodes, bool track)
@@ -28,12 +28,23 @@ internal sealed partial class RuntimeSerializer<T> : FastXmlObjectSerializer<T>,
         _create = mapping.Abstract ? static () => throw new FastXmlSerializationException("A concrete XML type is required.") :
             Expression.Lambda<Func<T>>(Expression.New(typeof(T))).Compile();
 
+        // Small, single-name mappings can compare slots directly without hashing expanded names.
+        if (bindings.Length > 4 || mapping.Members.Any(m => m.NamedChoices || m.Text))
+        {
+            _lookup = [];
+        }
+
         _slots = new Slot[bindings.Length];
         for (int i = 0; i < bindings.Length; i++)
         {
             var binding = bindings[i];
             var member = binding.Mapping;
             _slots[i] = CreateSlot(binding, i);
+            if (_lookup is null)
+            {
+                continue;
+            }
+
             if (member.NamedChoices)
             {
                 foreach (var choice in member.Choices)
@@ -103,6 +114,23 @@ internal sealed partial class RuntimeSerializer<T> : FastXmlObjectSerializer<T>,
     /// <inheritdoc />
     protected override int FindMember(string name, string xmlNamespace, bool attribute, string inherited)
     {
+        if (_lookup is null)
+        {
+            // Unqualified attributes never inherit the enclosing element namespace.
+            string fallback = attribute ? "" : inherited;
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                var member = _slots[i].Member;
+                if (member.Attribute == attribute && member.XmlName == name &&
+                    (member.XmlNamespace ?? fallback) == xmlNamespace)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
         if (_lookup.TryGetValue((name, xmlNamespace, attribute), out int slot))
         {
             return slot;

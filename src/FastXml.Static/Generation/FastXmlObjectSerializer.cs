@@ -80,6 +80,9 @@ public abstract class FastXmlObjectSerializer<T> : IFastXmlSerializer<T>
         try
         {
             using var reader = XmlReader.Create(stream, _settings);
+            var previous = ScalarBuffer.Current;
+            var buffer = ArrayPool<char>.Shared.Rent(128);
+            ScalarBuffer.Current = (reader, buffer);
             try
             {
                 return ReadDocument(reader);
@@ -87,6 +90,11 @@ public abstract class FastXmlObjectSerializer<T> : IFastXmlSerializer<T>
             catch (Exception error) when (error is FormatException or OverflowException)
             {
                 throw Invalid(reader, "Invalid scalar value");
+            }
+            finally
+            {
+                ScalarBuffer.Current = previous;
+                ArrayPool<char>.Shared.Return(buffer, clearArray: true);
             }
         }
         catch (XmlException error)
@@ -440,52 +448,65 @@ public abstract class FastXmlObjectSerializer<T> : IFastXmlSerializer<T>
     /// <summary>Reads character data after the start tag and consumes the matching end tag.</summary>
     private TResult ReadScalarContent<TResult>(XmlReader reader, Func<ReadOnlySpan<char>, TResult> convert)
     {
-        // Bound accumulation across text, CDATA and comments before appending each chunk.
-        char[] chunk = ArrayPool<char>.Shared.Rent(128);
+        var current = ScalarBuffer.Current;
+        if (current.Reader == reader && current.Buffer is { } buffer)
+        {
+            return ReadBuffered(reader, convert, buffer);
+        }
+
+        // Protected helpers can also be called directly by derived serializers.
+        var chunk = ArrayPool<char>.Shared.Rent(128);
         try
         {
-            StringBuilder? accumulated = null;
-            int buffered = 0;
-            while (reader.NodeType != XmlNodeType.EndElement)
-            {
-                if (reader.NodeType is XmlNodeType.Element or XmlNodeType.None)
-                {
-                    throw Invalid(reader, "Unexpected scalar content");
-                }
-
-                if (reader.HasValue && reader.NodeType is not (XmlNodeType.Comment or XmlNodeType.ProcessingInstruction))
-                {
-                    int count;
-                    while ((count = reader.ReadValueChunk(chunk, buffered, chunk.Length - buffered)) != 0)
-                    {
-                        buffered += count;
-                        if ((accumulated?.Length ?? 0) + buffered > _maxScalarLength)
-                        {
-                            throw Invalid(reader, "Scalar limit exceeded");
-                        }
-
-                        // Leave space for a surrogate pair on the next read.
-                        if (buffered >= chunk.Length - 1)
-                        {
-                            accumulated ??= new StringBuilder();
-                            accumulated.Append(chunk, 0, buffered);
-                            buffered = 0;
-                        }
-                    }
-                }
-
-                reader.Read();
-            }
-
-            reader.ReadEndElement();
-            return accumulated is null
-                ? convert(chunk.AsSpan(0, buffered))
-                : convert(accumulated.Append(chunk, 0, buffered).ToString());
+            return ReadBuffered(reader, convert, chunk);
         }
         finally
         {
             ArrayPool<char>.Shared.Return(chunk, clearArray: true);
         }
+    }
+
+    /// <summary>Converts only the populated prefix before another scalar can reuse the buffer.</summary>
+    private TResult ReadBuffered<TResult>(XmlReader reader, Func<ReadOnlySpan<char>, TResult> convert, char[] chunk)
+    {
+        // Bound accumulation across text, CDATA and comments before appending each chunk.
+        StringBuilder? accumulated = null;
+        int buffered = 0;
+        while (reader.NodeType != XmlNodeType.EndElement)
+        {
+            if (reader.NodeType is XmlNodeType.Element or XmlNodeType.None)
+            {
+                throw Invalid(reader, "Unexpected scalar content");
+            }
+
+            if (reader.HasValue && reader.NodeType is not (XmlNodeType.Comment or XmlNodeType.ProcessingInstruction))
+            {
+                int count;
+                while ((count = reader.ReadValueChunk(chunk, buffered, chunk.Length - buffered)) != 0)
+                {
+                    buffered += count;
+                    if ((accumulated?.Length ?? 0) + buffered > _maxScalarLength)
+                    {
+                        throw Invalid(reader, "Scalar limit exceeded");
+                    }
+
+                    // Leave space for a surrogate pair on the next read.
+                    if (buffered >= chunk.Length - 1)
+                    {
+                        accumulated ??= new StringBuilder();
+                        accumulated.Append(chunk, 0, buffered);
+                        buffered = 0;
+                    }
+                }
+            }
+
+            reader.Read();
+        }
+
+        reader.ReadEndElement();
+        return accumulated is null
+            ? convert(chunk.AsSpan(0, buffered))
+            : convert(accumulated.Append(chunk, 0, buffered).ToString());
     }
 
     /// <summary>Reports a model-owned name and parser position without including input-derived data.</summary>
