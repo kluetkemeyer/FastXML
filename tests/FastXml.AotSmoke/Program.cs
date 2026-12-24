@@ -32,7 +32,8 @@ internal static class Program
         CheckShelf(buffer);
         CheckPolymorphism(buffer);
         CheckPosition(buffer);
-        Console.WriteLine("Generated book, shelf, catalog and ordered struct serializers passed.");
+        CheckRecursion(buffer);
+        Console.WriteLine("Generated book, shelf, catalog, ordered struct and recursive serializers passed.");
         if (args.Contains("--benchmark"))
         {
             var book = new Book { Title = "A & B", Price = 9.95m };
@@ -40,6 +41,41 @@ internal static class Program
             Measure(buffer, book, book, warmup);
             var shelf = new BookShelf { Featured = book, Books = [book, new Book { Id = 15 }], Sections = [1, 2, 1] };
             Measure(buffer, shelf, book, warmup);
+        }
+    }
+
+    /// <summary>Rejects a cycle, then reuses the native mapping at the inclusive XML depth limit.</summary>
+    private static void CheckRecursion(MemoryStream buffer)
+    {
+        var root = new Link();
+        root.Next = root;
+        try
+        {
+            FastStaticXmlSerializer.Serialize(Stream.Null, root, _compact);
+            throw new InvalidOperationException("Accepted a cycle.");
+        }
+        catch (FastXmlSerializationException error) when (error.Message.Contains("Link.Next", StringComparison.Ordinal))
+        {
+            root.Next = null;
+        }
+
+        for (int i = 1; i < 128; i++)
+        {
+            root = new Link { Next = root };
+        }
+
+        buffer.SetLength(0);
+        FastStaticXmlSerializer.Serialize(buffer, root, _compact);
+        buffer.Position = 0;
+        int count = 0;
+        for (Link? link = FastStaticXmlSerializer.Deserialize<Link>(buffer); link != null; link = link.Next)
+        {
+            count++;
+        }
+
+        if (count != 128)
+        {
+            throw new InvalidOperationException("Incorrect recursive round trip.");
         }
     }
 
